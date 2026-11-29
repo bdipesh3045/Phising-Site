@@ -1,0 +1,42 @@
+{#- Classification wording from the assignment brief. The low band uses a neutral icon and
+    never says "safe": a low score means few indicators, not a legitimate email. -#}
+{%- set band_labels = {"low": "Low risk", "medium": "Medium risk", "high": "High risk"} -%}
+{%- set band_meanings = {
+  "low": "No major indicators detected. This does not mean the email is legitimate.",
+  "medium": "Manual review recommended.",
+  "high": "Avoid interacting; verify independently.",
+} -%}
+
+{%- macro band_icon(band) -%}
+  <svg class="band-icon" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+    {%- if band == "low" -%}
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="currentColor" stroke-width="1.5"/><path d="M8 7v4.5M8 4.6v.1" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+    {%- elif band == "medium" -%}
+      <path d="M8 1.5l7 13H1z" fill="currentColor"/>
+    {%- else -%}
+      <path d="M5.1 1h5.8L15 5.1v5.8L10.9 15H5.1L1 10.9V5.1z" fill="currentColor"/>
+    {%- endif -%}
+  </svg>
+{%- endmacro -%}
+
+{%- macro icon(name) -%}
+  <svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+    {%- if name == "send" -%}
+      <path d="M3 10h11M10 5l5 5-5 5"/>
+    {%- elif name == "clip" -%}
+      <path d="M13.5 7.5l-5.6 5.6a2 2 0 0 1-2.8-2.8l6.3-6.3a3.2 3.2 0 0 1 4.5 4.5l-6.6 6.6a4.4 4.4 0 0 1-6.2-6.2L8.6 3.4"/>
+    {%- elif name == "trash" -%}
+      <path d="M4 6h12M8 6V4h4v2M6 6l.8 10h6.4L14 6"/>
+    {%- elif name == "link" -%}
+      <path d="M8.5 11.5a3 3 0 0 0 4.2 0l2.6-2.6a3 3 0 0 0-4.2-4.2l-.9.9M11.5 8.5a3 3 0 0 0-4.2 0l-2.6 2.6a3 3 0 0 0 4.2 4.2l.9-.9"/>
+    {%- endif -%}
+  </svg>
+{%- endmacro -%}
+
+{#- Score bar as SVG attributes, so the CSP needs no inline styles. -#}
+{%- macro meter(score) -%}
+  <svg class="meter" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+    <rect class="meter-track" width="100" height="4"/><rect class="meter-fill" width="{{ score }}" height="4"/>
+  </svg>
+{%- endmacro -%}
+

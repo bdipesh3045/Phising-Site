@@ -1,0 +1,187 @@
+{% from "_macros.html" import band_icon, band_labels, band_meanings, meter %}
+{%- set status_labels = {"completed": "Completed", "limited": "Limited", "unavailable": "Unavailable", "not provided": "Not provided"} -%}
+
+{%- macro reason_list(findings) -%}
+  <ul class="reasons-list">
+    {%- for finding in findings %}
+      <li>
+        <span class="rule-id">{{ finding.rule_id }}</span>
+        <span>{{ finding.reason }}</span>
+        {%- if finding.severity %} <span class="pill pill-{{ finding.severity }}">{{ finding.severity|capitalize }} file risk</span>{% endif %}
+        {%- if finding.category == "context" %} <span class="pill">Not scored</span>{% endif %}
+      </li>
+    {%- endfor %}
+  </ul>
+{%- endmacro -%}
+
+<section class="results{% if result %} report{% else %} panel{% endif %}" id="results" aria-labelledby="results-heading"{% if result %} data-has-result{% endif %}>
+  <h2 id="results-heading" tabindex="-1"{% if result %} class="report-eyebrow"{% endif %}>{{ "Result" if result else "Results" }}</h2>
+
+  {% if failed %}
+    <div class="state state-failed reveal">
+      <h3>The analysis could not complete</h3>
+      <p>Something went wrong while checking this email, so no score was produced. Your text is still in the form. Attach any files again and choose Analyze Email to retry.</p>
+    </div>
+
+  {% elif errors %}
+    <div class="state reveal">
+      <p>No analysis was run. <a href="#error-summary">Fix the problems listed in the form</a> and submit again.</p>
+    </div>
+
+  {% elif result %}
+    {# ---- Verdict: everything needed at a glance ---- #}
+    <div class="verdict band-{{ result.band }} reveal">
+      <div class="verdict-score">
+        <p class="band-label">{{ band_icon(result.band) }}{{ band_labels[result.band] }}</p>
+        <p class="score"><span class="score-number" id="result-score">{{ result.score }}</span><span class="score-max">/100</span></p>
+        <p class="band-meaning">{{ band_meanings[result.band] }}</p>
+        {{ meter(result.score) }}
+        <p class="meta">{% for name, low, high in band_ranges %}{{ name|capitalize }} {{ low }}–{{ high }}{% if not loop.last %} · {% endif %}{% endfor %}</p>
+      </div>
+
+      <div class="verdict-body">
+        {% if result.category_points %}
+          <ul class="points-line" aria-label="Points by category">
+            {% for label, points in result.category_points %}<li><span>{{ label }}</span> <strong>+{{ points }}</strong></li>{% endfor %}
+            {% if result.uncapped_points > result.score %}<li class="capped">{{ result.uncapped_points }} points, capped at 100</li>{% endif %}
+          </ul>
+        {% endif %}
+
+        <h3>{{ "Top reasons" if result.top_reasons else "Nothing scored" }}</h3>
+        {% if result.top_reasons %}
+          <ol class="top-reasons">
+            {% for finding in result.top_reasons %}
+              <li>
+                <span class="reason-category">{{ category_labels[finding.category] }}</span>
+                <span class="reason-text">{{ finding.reason }}</span>
+              </li>
+            {% endfor %}
+          </ol>
+        {% else %}
+          <p>No scored indicators in the checks performed.</p>
+        {% endif %}
+
+        <h3>What to do</h3>
+        <div class="advice">{% for line in result.recommendation %}<p>{{ line }}</p>{% endfor %}</div>
+
+        <p class="checks-line">
+          <span class="status-dot status-completed">{{ result.coverage_count("completed") }} completed</span>
+          <span class="status-dot status-limited">{{ result.coverage_count("limited") }} limited</span>
+          <span class="status-dot status-unavailable">{{ result.coverage_count("unavailable") }} unavailable</span>
+          <a href="#r-checks">How this was checked</a>
+        </p>
+      </div>
+    </div>
+
+    {# ---- Section menu: plain anchors, sticky on wide screens ---- #}
+    <nav class="result-tabs" aria-label="Result sections">
+      <a href="#r-message">Message <span class="count">{{ result.findings|length }}</span></a>
+      <a href="#r-links">Links <span class="count">{{ result.links|length }}</span></a>
+      <a href="#r-attachments">Attachments <span class="count">{{ result.attachments|length }}</span></a>
+      <a href="#r-checks">How it was checked</a>
+    </nav>
+
+    <section class="result-section reveal" id="r-message" aria-labelledby="r-message-title">
+      <h3 id="r-message-title">Sender and message</h3>
+      {% if result.findings %}
+        <ul class="rows">
+          {% for source, evidence, group in result.message_groups %}
+            <li class="row">
+              <p class="row-source">{{ source }}</p>
+              <p class="row-evidence">{{ evidence|highlight(group|map(attribute="match")|list) }}</p>
+              {{ reason_list(group) }}
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="empty">No indicators found in the checks performed.</p>
+      {% endif %}
+    </section>
+
+    <section class="result-section reveal" id="r-links" aria-labelledby="r-links-title">
+      <h3 id="r-links-title">Links</h3>
+      {% if result.links %}
+        <ul class="rows">
+          {% for link in result.links %}
+            <li class="row">
+              <p class="row-source">{{ link.source }}{% if link.status == "limited" %} · <span class="pill">Limited</span>{% endif %}</p>
+              <p class="link-flow">
+                {% if link.label %}<span class="link-shown">“{{ link.label }}”</span><span class="link-arrow" aria-hidden="true">→</span><span class="visually-hidden">opens</span>{% endif %}
+                <span class="link-opens mono">{{ link.hostname_unicode or link.hostname or link.destination }}</span>
+              </p>
+              {% if link.findings %}{{ reason_list(link.findings) }}{% endif %}
+              {% if link.note %}<p class="meta">{{ link.note }}</p>{% endif %}
+              <details class="row-details">
+                <summary>Details</summary>
+                <dl class="facts">
+                  <div><dt>Destination</dt><dd class="mono">{{ link.destination }}</dd></div>
+                  <div><dt>Scheme</dt><dd>{{ link.scheme or "—" }}</dd></div>
+                  <div><dt>Hostname</dt><dd class="mono">{{ link.hostname or "—" }}{% if link.hostname_unicode %} · {{ link.hostname_unicode }}{% endif %}</dd></div>
+                  <div><dt>Registrable domain</dt><dd class="mono">{{ link.registrable_domain or "—" }}</dd></div>
+                  {% for finding in link.findings %}<div><dt>{{ finding.rule_id }} evidence</dt><dd class="mono">{{ finding.evidence }}</dd></div>{% endfor %}
+                </dl>
+              </details>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="meta">Links are compared as text and never opened. HTTPS describes the connection; it does not prove a destination is trustworthy.</p>
+      {% else %}
+        <p class="empty">No links found or submitted.</p>
+      {% endif %}
+    </section>
+
+    <section class="result-section reveal" id="r-attachments" aria-labelledby="r-attachments-title">
+      <h3 id="r-attachments-title">Attachments</h3>
+      {% if result.attachments %}
+        <ul class="rows">
+          {% for file in result.attachments %}
+            <li class="row">
+              <p class="file-line">
+                <span class="mono file-name">{{ file.filename }}</span>
+                {% if file.risk != "none" %}<span class="pill pill-{{ file.risk }}">{{ file.risk|capitalize }} file risk</span>{% endif %}
+                {% if file.status == "limited" %}<span class="pill">Limited</span>{% endif %}
+              </p>
+              <p class="meta">{% if file.size >= 1024 %}{{ file.size|filesizeformat(true) }} · {% endif %}{{ "{:,}".format(file.size) }} bytes · {{ "." ~ file.claimed_extension if file.claimed_extension else "no extension" }} · signature: {{ file.signature }} ({{ file.signature_status }})</p>
+              {% if file.findings %}{{ reason_list(file.findings) }}{% endif %}
+              {% if file.note %}<p class="meta">{{ file.note }}</p>{% endif %}
+              <details class="row-details">
+                <summary>Details</summary>
+                <dl class="facts">
+                  <div><dt>SHA-256</dt><dd class="mono hash">{{ file.sha256 }}</dd></div>
+                  {% for finding in file.findings %}<div><dt>{{ finding.rule_id }} evidence</dt><dd class="mono">{{ finding.evidence }}</dd></div>{% endfor %}
+                </dl>
+              </details>
+            </li>
+          {% endfor %}
+        </ul>
+        <p class="meta">A hash identifies the bytes; it does not show whether a file is harmful. A PDF, Office document, or other common type is not guaranteed safe, and a suspicious name is an indicator, not proof.</p>
+      {% else %}
+        <p class="empty">No attachments submitted.</p>
+      {% endif %}
+    </section>
+
+    <section class="result-section reveal" id="r-checks" aria-labelledby="r-checks-title">
+      <details class="checks-details">
+        <summary><h3 id="r-checks-title">How this was checked</h3></summary>
+        <ul class="coverage">
+          {% for entry in result.coverage %}
+            <li><span class="pill status-{{ entry.status|replace(' ', '-') }}">{{ status_labels[entry.status] }}</span> <strong>{{ entry.check }}.</strong> {{ entry.note }}</li>
+          {% endfor %}
+        </ul>
+      </details>
+    </section>
+
+    <p class="disclaimer">This is an educational assessment. A low score means few or no indicators were found in the checks performed. It does not confirm the email is legitimate.</p>
+
+  {% else %}
+    <div class="state">
+      <p>Fill in the message and choose <strong>Analyze Email</strong>. The app checks:</p>
+      <ul>
+        <li>Sender and message wording, such as urgency, threats, or requests for passwords and payment</li>
+        <li>Links, compared as text. They are never opened.</li>
+        <li>Attachments, inspected as bytes. They are never run or previewed.</li>
+      </ul>
+      <p class="meta">Analysis runs inside the app with no outside lookups. Nothing is stored after the request.</p>
+    </div>
+  {% endif %}
+</section>

@@ -1,0 +1,9 @@
+.venv/
+.claude/
+tests/
+docs/
+__pycache__/
+.pytest_cache/
+skills-lock.json
+evaluate.py
+*.md

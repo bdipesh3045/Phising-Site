@@ -1,0 +1,113 @@
+{#- Compose window. Included by analyze.html; uses values, errors, and the upload limits. -#}
+{% from "_macros.html" import icon %}
+
+{%- set labels = {
+  "sender": "From",
+  "reply_to": "Reply-To",
+  "subject": "Subject",
+  "body": "Message body",
+  "manual_urls": "Extra links",
+  "attachments": "Attachments",
+} -%}
+
+{%- macro describedby(name, hint) -%}
+  {%- set ids = [] -%}
+  {%- if hint %}{% set _ = ids.append(name ~ "-hint") %}{% endif -%}
+  {%- if errors.get(name) %}{% set _ = ids.append(name ~ "-error") %}{% endif -%}
+  {%- if ids %} aria-describedby="{{ ids | join(' ') }}"{% endif -%}
+  {%- if errors.get(name) %} aria-invalid="true"{% endif -%}
+{%- endmacro -%}
+
+{%- macro field_messages(name, hint) -%}
+  {%- if hint %}<p class="hint" id="{{ name }}-hint">{{ hint }}</p>{% endif -%}
+  {%- if errors.get(name) -%}
+    <ul class="field-error" id="{{ name }}-error">
+      {%- for message in errors[name] %}<li>{{ message }}</li>{% endfor -%}
+    </ul>
+  {%- endif -%}
+{%- endmacro -%}
+
+{%- macro row_class(name) -%}compose-row{% if errors.get(name) %} has-error{% endif %}{%- endmacro -%}
+
+    <section class="compose" aria-labelledby="compose-title">
+      <div class="compose-titlebar">
+        <span class="window-dots" aria-hidden="true"><span></span><span></span><span></span></span>
+        <h2 id="compose-title">Email to check</h2>
+      </div>
+
+      {% if errors %}
+      <div class="error-summary" id="error-summary" role="alert" tabindex="-1">
+        <h3>The email could not be analyzed</h3>
+        <ul>
+          {% for name, messages in errors.items() %}
+            {% for message in messages %}
+              <li>{% if name in labels %}<a href="#{{ name }}">{{ labels[name] }}: {{ message }}</a>{% else %}{{ message }}{% endif %}</li>
+            {% endfor %}
+          {% endfor %}
+        </ul>
+      </div>
+      {% endif %}
+
+      <form class="analyze-form" method="post" action="{{ url_for('analyze') }}#results" enctype="multipart/form-data">
+        <div class="{{ row_class('sender') }}">
+          <label for="sender">From</label>
+          <input id="sender" name="sender" type="text" required autocomplete="off" spellcheck="false"
+                 placeholder="Display Name <name@example.test>" value="{{ values.get('sender', '') }}"
+                 {{- describedby('sender', '') }}>
+          {{ field_messages('sender', '') }}
+        </div>
+
+        <details class="compose-toggle"{% if values.get('reply_to') or errors.get('reply_to') %} open{% endif %}>
+          <summary>+ Add Reply-To</summary>
+          <div class="{{ row_class('reply_to') }}">
+            <label for="reply_to">Reply-To</label>
+            <input id="reply_to" name="reply_to" type="text" autocomplete="off" spellcheck="false"
+                   value="{{ values.get('reply_to', '') }}"{{ describedby('reply_to', '') }}>
+            {{ field_messages('reply_to', '') }}
+          </div>
+        </details>
+
+        <div class="{{ row_class('subject') }}">
+          <label for="subject">Subject</label>
+          <input id="subject" name="subject" type="text" maxlength="300" autocomplete="off"
+                 value="{{ values.get('subject', '') }}"{{ describedby('subject', '') }}>
+          {{ field_messages('subject', '') }}
+        </div>
+
+        <div class="compose-body{% if errors.get('body') %} has-error{% endif %}">
+          <label for="body" class="compose-caption">Message body <span>· plain text or HTML source, up to 100 KiB</span></label>
+          <textarea id="body" name="body" rows="14" required spellcheck="false"
+                    placeholder="Paste the message here…"{{ describedby('body', '') }}>{{ values.get('body', '') }}</textarea>
+          {{ field_messages('body', '') }}
+        </div>
+
+        {% set link_count = values.get('manual_urls', '').split() | length %}
+        <details class="compose-extra"{% if link_count or errors.get('manual_urls') %} open{% endif %}>
+          <summary>{{ icon("link") }}Extra links{% if link_count %} ({{ link_count }}){% endif %}</summary>
+          <div class="compose-extra-body{% if errors.get('manual_urls') %} has-error{% endif %}">
+            <label for="manual_urls" class="visually-hidden">Extra links</label>
+            <textarea id="manual_urls" name="manual_urls" rows="3" spellcheck="false"
+                      placeholder="https://example.test/page"
+                      {{- describedby('manual_urls', 'One URL per line, up to 20. Links in the message body are found automatically.') }}>{{ values.get('manual_urls', '') }}</textarea>
+            {{ field_messages('manual_urls', 'One URL per line, up to 20. Links in the message body are found automatically.') }}
+          </div>
+        </details>
+
+        {% set attachment_hint = "Up to %d files, 2 MiB each, %d MiB per submission in total. Inspected in memory and never opened." % (max_attachments, max_request_mib) %}
+        <div class="compose-attachments{% if errors.get('attachments') %} has-error{% endif %}">
+          <ul class="chips" id="attachment-chips" aria-live="polite" hidden></ul>
+          {{ field_messages('attachments', attachment_hint) }}
+          {% if had_files %}<p class="hint notice">Attach your files again. Browsers clear file choices after each submission.</p>{% endif %}
+          <p class="field-error client-error" id="attachments-client-error" hidden></p>
+        </div>
+
+        <div class="compose-toolbar">
+          <button type="submit" class="button primary">Analyze Email {{ icon("send") }}</button>
+          <input id="attachments" name="attachments" type="file" multiple class="file-input"
+                 data-max-bytes="{{ max_attachment_bytes }}" data-max-files="{{ max_attachments }}"
+                 {{- describedby('attachments', attachment_hint) }}>
+          <label for="attachments" class="tool-button">{{ icon("clip") }}Attach</label>
+          <a class="tool-button tool-clear" href="{{ url_for('compose') }}">{{ icon("trash") }}Clear</a>
+        </div>
+      </form>
+    </section>

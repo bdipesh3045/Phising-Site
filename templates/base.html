@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Phishing Email Detection Platform{% endblock %}</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+  <script src="{{ url_for('static', filename='app.js') }}" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <nav class="wrap nav" aria-label="Main">
+      <a class="brand" href="{{ url_for('index') }}">Phishing Email Detection Platform</a>
+      <ul class="nav-links">
+        {% block nav %}{% endblock %}
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    {% block main %}{% endblock %}
+  </main>
+
+  <footer class="wrap footer">
+    <section class="credits" aria-labelledby="credits-title">
+      <h2 id="credits-title">Credits: projects and tools used</h2>
+      <div class="credits-grid">
+        <div>
+          <h3>Ideas adapted (no code copied)</h3>
+          <ul>
+            <li><a href="https://github.com/Lintshiwe/PhishingScanner" rel="noopener noreferrer">Lintshiwe/PhishingScanner</a> · MIT · structured per-link result</li>
+            <li><a href="https://github.com/Phishing-Database/Phishing.Database" rel="noopener noreferrer">Phishing-Database/Phishing.Database</a> · MIT · versioned host-list lookup</li>
+            <li><a href="https://github.com/emalderson/ThePhish" rel="noopener noreferrer">emalderson/ThePhish</a> · AGPL-3.0 · extract → analyze → aggregate flow</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Built with</h3>
+          <ul>
+            <li><a href="https://github.com/pallets/flask" rel="noopener noreferrer">Flask</a>, <a href="https://github.com/pallets/werkzeug" rel="noopener noreferrer">Werkzeug</a>, <a href="https://github.com/pallets/jinja" rel="noopener noreferrer">Jinja</a>, <a href="https://github.com/pallets/markupsafe" rel="noopener noreferrer">MarkupSafe</a> · BSD-3-Clause</li>
+            <li><a href="https://www.crummy.com/software/BeautifulSoup/" rel="noopener noreferrer">Beautiful Soup</a> · MIT · HTML parsing</li>
+            <li><a href="https://github.com/john-kurkowski/tldextract" rel="noopener noreferrer">tldextract</a>, <a href="https://github.com/kjd/idna" rel="noopener noreferrer">idna</a> · BSD-3-Clause · domains</li>
+            <li><a href="https://github.com/pytest-dev/pytest" rel="noopener noreferrer">pytest</a> · MIT · <a href="https://github.com/astral-sh/uv" rel="noopener noreferrer">uv</a> · MIT/Apache-2.0</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Data and guidance</h3>
+          <ul>
+            <li><a href="https://github.com/publicsuffix/list" rel="noopener noreferrer">Public Suffix List</a> · MPL-2.0 (bundled with tldextract)</li>
+            <li><a href="https://support.microsoft.com/en-us/office/blocked-attachments-in-outlook-434752e1-02d3-4e90-9124-8b81e49a8519" rel="noopener noreferrer">Outlook blocked attachment types</a> · risky extensions</li>
+            <li><a href="https://csrc.nist.gov/pubs/tn/2276/final" rel="noopener noreferrer">NIST Phish Scale User Guide (TN 2276)</a> · cue categories</li>
+            <li><a href="https://github.com/emilkowalski/skills" rel="noopener noreferrer">emilkowalski/skills (apple-design)</a> · interface and motion guidance</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+    <p class="meta">Educational course project. Uses fictional emails, reserved domains, and documentation IP addresses only. A low score does not confirm an email is legitimate.</p>
+  </footer>
+</body>
+</html>

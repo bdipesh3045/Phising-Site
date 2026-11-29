@@ -1,0 +1,8 @@
+{
+  "source": "Classroom indicator list (fictional, modeled on Phishing.Database host lists)",
+  "version": "2026.11.28-1",
+  "hosts": [
+    {"host": "reputation-demo.test", "status": "ACTIVE", "note": "Fictional listed host for fixture T9"},
+    {"host": "listed-login.invalid", "status": "ACTIVE", "note": "Fictional listed host for repeat-hit tests"}
+  ]
+}

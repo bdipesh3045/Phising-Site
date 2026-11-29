@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% from "_macros.html" import band_icon, band_labels, band_meanings, meter %}
+
+{% block nav %}
+        <li class="nav-optional"><a href="#checks">What it checks</a></li>
+        <li class="nav-optional"><a href="#scoring">Scoring</a></li>
+        <li><a class="button primary small" href="{{ url_for('compose') }}">Analyze an email</a></li>
+{% endblock %}
+
+{% block main %}
+    <section class="wrap hero" aria-labelledby="page-title">
+      <div class="hero-text">
+        <p class="eyebrow">Course project · No outside lookups · Fictional emails only</p>
+        <h1 id="page-title" class="display">Phishing Email Detection Platform</h1>
+        <p class="lead">Paste a suspicious email and see how risky it looks, with the evidence behind every point.</p>
+        <div class="actions">
+          <a class="button primary" href="{{ url_for('compose') }}">Analyze an email</a>
+          <a class="button secondary" href="#scoring">How scoring works</a>
+        </div>
+      </div>
+
+      <figure class="hero-visual">
+        <div class="hero-art">
+          <img src="{{ url_for('static', filename='img/hero-email.svg') }}" width="520" height="420"
+               alt="Illustration of an email under inspection. The sender domain, an urgent deadline, a link, and an attachment named statement.pdf.exe are highlighted, and a magnifying glass shows the link opens lanterntrust-login.test.">
+          {# C5 sender mismatch 20 + C1 pressure 15 + U5 brand in unrelated link domain 15 + F2 double extension 30 = 80 #}
+          <div class="score-card band-high example-card reveal">
+            <p class="band-label">{{ band_icon("high") }}High risk</p>
+            <p class="score"><span class="score-number">80</span><span class="score-max">/100</span></p>
+            {{ meter(80) }}
+          </div>
+        </div>
+        <figcaption class="meta">Example result for a fictional email.</figcaption>
+      </figure>
+    </section>
+
+    <section class="pipeline" id="pipeline" aria-labelledby="pipeline-title">
+      <div class="pipeline-sticky">
+        <div class="wrap">
+          <h2 id="pipeline-title" class="section-title">How it works</h2>
+          <p class="section-lead">Scroll to follow one email through the pipeline. Every step runs inside the app, and nothing is opened, run, or sent anywhere else.</p>
+          <ol class="visually-hidden">
+            <li>Email in: sender, text, links, files</li><li>Validate: limits · decode · one address</li><li>Message rules: C1–C7</li><li>Link checks: U1–U10 · L1–L2 · list</li><li>Attachment checks: name · signature · SHA-256</li><li>Scorer: categories once · cap 100</li><li>Report: score · reasons · evidence</li>
+          </ol>
+        <svg class="pipeline-art pipeline-wide" viewBox="0 55 1100 230" aria-hidden="true" focusable="false">
+        <path d="M70 210 C150 210 150 130 230 130 C310 130 310 210 390 210 C470 210 470 130 550 130 C630 130 630 210 710 210 C790 210 790 130 870 130 C950 130 950 210 1030 210" class="pl-track"/>
+        <path d="M70 210 C150 210 150 130 230 130 C310 130 310 210 390 210 C470 210 470 130 550 130 C630 130 630 210 710 210 C790 210 790 130 870 130 C950 130 950 210 1030 210" class="pl-progress" pathLength="1"/>
+        <g class="pl-stage s1"><circle cx="70" cy="210" r="17" class="pl-node"/><text x="70" y="210" class="pl-num">1</text><text x="70" y="252" class="pl-title" text-anchor="middle">Email in</text><text x="70" y="270" class="pl-sub" text-anchor="middle">sender, text, links, files</text></g>
+        <g class="pl-stage s2"><circle cx="230" cy="130" r="17" class="pl-node"/><text x="230" y="130" class="pl-num">2</text><text x="230" y="80" class="pl-title" text-anchor="middle">Validate</text><text x="230" y="98" class="pl-sub" text-anchor="middle">limits · decode · one address</text></g>
+        <g class="pl-stage s3"><circle cx="390" cy="210" r="17" class="pl-node"/><text x="390" y="210" class="pl-num">3</text><text x="390" y="252" class="pl-title" text-anchor="middle">Message rules</text><text x="390" y="270" class="pl-sub" text-anchor="middle">C1–C7</text></g>
+        <g class="pl-stage s4"><circle cx="550" cy="130" r="17" class="pl-node"/><text x="550" y="130" class="pl-num">4</text><text x="550" y="80" class="pl-title" text-anchor="middle">Link checks</text><text x="550" y="98" class="pl-sub" text-anchor="middle">U1–U10 · L1–L2 · list</text></g>
+        <g class="pl-stage s5"><circle cx="710" cy="210" r="17" class="pl-node"/><text x="710" y="210" class="pl-num">5</text><text x="710" y="252" class="pl-title" text-anchor="middle">Attachment checks</text><text x="710" y="270" class="pl-sub" text-anchor="middle">name · signature · SHA-256</text></g>
+        <g class="pl-stage s6"><circle cx="870" cy="130" r="17" class="pl-node"/><text x="870" y="130" class="pl-num">6</text><text x="870" y="80" class="pl-title" text-anchor="middle">Scorer</text><text x="870" y="98" class="pl-sub" text-anchor="middle">categories once · cap 100</text></g>
+        <g class="pl-stage s7"><circle cx="1030" cy="210" r="17" class="pl-node"/><text x="1030" y="210" class="pl-num">7</text><text x="1030" y="252" class="pl-title" text-anchor="middle">Report</text><text x="1030" y="270" class="pl-sub" text-anchor="middle">score · reasons · evidence</text></g>
+        <g class="pl-token"><rect x="-16" y="-11" width="32" height="22" rx="4" class="pl-token-body"/><path d="M-14 -8 L0 3 L14 -8" class="pl-token-flap"/></g>
+        </svg>
+        <svg class="pipeline-art pipeline-tall" viewBox="0 0 360 1040" aria-hidden="true" focusable="false">
+        <path d="M90 70 C90 145 270 145 270 220 C270 295 90 295 90 370 C90 445 270 445 270 520 C270 595 90 595 90 670 C90 745 270 745 270 820 C270 895 90 895 90 970" class="pl-track"/>
+        <path d="M90 70 C90 145 270 145 270 220 C270 295 90 295 90 370 C90 445 270 445 270 520 C270 595 90 595 90 670 C90 745 270 745 270 820 C270 895 90 895 90 970" class="pl-progress" pathLength="1"/>
+        <g class="pl-stage s1"><circle cx="90" cy="70" r="17" class="pl-node"/><text x="90" y="70" class="pl-num">1</text><text x="122" y="67" class="pl-title" text-anchor="start">Email in</text><text x="122" y="86" class="pl-sub" text-anchor="start">sender, text, links, files</text></g>
+        <g class="pl-stage s2"><circle cx="270" cy="220" r="17" class="pl-node"/><text x="270" y="220" class="pl-num">2</text><text x="238" y="217" class="pl-title" text-anchor="end">Validate</text><text x="238" y="236" class="pl-sub" text-anchor="end">limits · decode · one address</text></g>
+        <g class="pl-stage s3"><circle cx="90" cy="370" r="17" class="pl-node"/><text x="90" y="370" class="pl-num">3</text><text x="122" y="367" class="pl-title" text-anchor="start">Message rules</text><text x="122" y="386" class="pl-sub" text-anchor="start">C1–C7</text></g>
+        <g class="pl-stage s4"><circle cx="270" cy="520" r="17" class="pl-node"/><text x="270" y="520" class="pl-num">4</text><text x="238" y="517" class="pl-title" text-anchor="end">Link checks</text><text x="238" y="536" class="pl-sub" text-anchor="end">U1–U10 · L1–L2 · list</text></g>
+        <g class="pl-stage s5"><circle cx="90" cy="670" r="17" class="pl-node"/><text x="90" y="670" class="pl-num">5</text><text x="122" y="667" class="pl-title" text-anchor="start">Attachment checks</text><text x="122" y="686" class="pl-sub" text-anchor="start">name · signature · SHA-256</text></g>
+        <g class="pl-stage s6"><circle cx="270" cy="820" r="17" class="pl-node"/><text x="270" y="820" class="pl-num">6</text><text x="238" y="817" class="pl-title" text-anchor="end">Scorer</text><text x="238" y="836" class="pl-sub" text-anchor="end">categories once · cap 100</text></g>
+        <g class="pl-stage s7"><circle cx="90" cy="970" r="17" class="pl-node"/><text x="90" y="970" class="pl-num">7</text><text x="122" y="967" class="pl-title" text-anchor="start">Report</text><text x="122" y="986" class="pl-sub" text-anchor="start">score · reasons · evidence</text></g>
+        <g class="pl-token"><rect x="-16" y="-11" width="32" height="22" rx="4" class="pl-token-body"/><path d="M-14 -8 L0 3 L14 -8" class="pl-token-flap"/></g>
+        </svg>
+        </div>
+      </div>
+    </section>
+
+    <section class="wrap section" id="checks" aria-labelledby="checks-title">
+      <h2 id="checks-title" class="section-title">What it checks</h2>
+      <p class="section-lead">Three local analyzers read the email as data. Every finding names the rule, where it was found, and the exact evidence.</p>
+      <div class="check-grid">
+        <article class="check">
+          <p class="check-tag">C1–C7</p>
+          <h3>Sender and message</h3>
+          <p>Urgency, threats, requests for passwords or bank details, unusual payment instructions, and a sender or Reply-To that does not match the organization it claims to be.</p>
+        </article>
+        <article class="check">
+          <p class="check-tag">U1–U10 · L1–L2</p>
+          <h3>Links</h3>
+          <p>IP addresses, look-alike brand domains, shorteners, unusual ports, and link text that points somewhere else. Links are compared as text and never opened.</p>
+        </article>
+        <article class="check">
+          <p class="check-tag">Static inspection</p>
+          <h3>Attachments</h3>
+          <p>Risky or double extensions, file signatures that do not match the name, macro and PDF active-content markers, size, and SHA-256. Files are never run or previewed.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="wrap section" id="scoring" aria-labelledby="scoring-title">
+      <h2 id="scoring-title" class="section-title">How scoring works</h2>
+      <p class="section-lead">Each category counts once, however many findings it has. The total is capped at 100.</p>
+      <div class="scoring-layout">
+        <table class="breakdown policy">
+          <caption class="visually-hidden">Points per category</caption>
+          <thead><tr><th scope="col">Category</th><th scope="col">Rules</th><th scope="col">Points</th></tr></thead>
+          <tbody>
+            {% for _category, label, rules, points in category_policy %}
+              <tr><td>{{ label }}</td><td class="rules">{{ rules }}</td><td>{{ points }}</td></tr>
+            {% endfor %}
+            <tr><td>Attachment risk</td><td class="rules">Highest file severity</td><td>{{ attachment_points.medium }} / {{ attachment_points.high }}</td></tr>
+          </tbody>
+        </table>
+        <ul class="bands">
+          {% for name, low, high in band_ranges %}
+            <li class="band-{{ name }}"><span class="band-label">{{ band_icon(name) }}{{ band_labels[name] }}</span><span class="band-range">{{ low }}–{{ high }}</span><span class="band-meaning">{{ band_meanings[name] }}</span></li>
+          {% endfor %}
+        </ul>
+      </div>
+    </section>
+
+    <section class="wrap section" id="safety" aria-labelledby="safety-title">
+      <h2 id="safety-title" class="section-title">Safe by design</h2>
+      <ul class="safety-list">
+        <li><strong>No outside lookups.</strong> No feeds, link visits, or third-party services. The reputation list is a small fictional file.</li>
+        <li><strong>Nothing opened.</strong> Links show as plain text. Attachments are read as bytes in memory.</li>
+        <li><strong>Nothing kept.</strong> Each email exists only for the length of one request.</li>
+        <li><strong>Honest about limits.</strong> A low score means few indicators were found. It never proves an email is safe.</li>
+      </ul>
+    </section>
+{% endblock %}

@@ -1,0 +1,16 @@
+{
+  "source": "Fictional classroom organization catalog",
+  "version": "2026-11-28",
+  "organizations": [
+    {
+      "name": "Bayou Ridge University",
+      "aliases": ["Bayou Ridge University", "Bayou Ridge"],
+      "domains": ["bayouridge.example"]
+    },
+    {
+      "name": "Lantern Trust Bank",
+      "aliases": ["Lantern Trust Bank", "Lantern Trust"],
+      "domains": ["lanterntrust.example"]
+    }
+  ]
+}

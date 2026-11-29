@@ -1,0 +1,237 @@
+[
+  {
+    "id": "T1",
+    "scenario": "Routine Bayou Ridge announcement",
+    "form": {
+      "sender": "Bayou Ridge University <news@bayouridge.example>",
+      "subject": "Library hours for the spring semester",
+      "body": "Hello students,\n\nThe Bayou Ridge University library will open at 8 a.m. on weekdays starting January 12. Study rooms can be reserved at the front desk.\n\nThank you,\nBayou Ridge Library Services"
+    },
+    "attachments": [],
+    "expected_rules": [],
+    "expected_score": 0,
+    "expected_band": "low"
+  },
+  {
+    "id": "P1",
+    "scenario": "One-rule pressure case: urgency in subject and body only",
+    "form": {
+      "sender": "Campus Events <events@bayouridge.example>",
+      "subject": "Act now: workshop seats are limited",
+      "body": "Only a few seats remain for Friday's study-skills workshop.\nReply within 24 hours to keep your place."
+    },
+    "attachments": [],
+    "expected_rules": [
+      "C1"
+    ],
+    "expected_score": 15,
+    "expected_band": "low"
+  },
+  {
+    "id": "T2",
+    "scenario": "Urgent password verification request",
+    "form": {
+      "sender": "IT Help Desk <helpdesk@bayouridge.example>",
+      "subject": "Mailbox notice",
+      "body": "Urgent: confirm your password today to keep your email working."
+    },
+    "attachments": [],
+    "expected_rules": [
+      "C1",
+      "C3"
+    ],
+    "expected_score": 35,
+    "expected_band": "medium"
+  },
+  {
+    "id": "T3",
+    "scenario": "Lantern Trust claim with a sender mismatch, urgent account verification wording, and a documentation IP link",
+    "form": {
+      "sender": "Lantern Trust Bank <alerts@lanterntrust-secure.example>",
+      "subject": "Account notice",
+      "body": "Urgent: verify your account within 24 hours at http://192.0.2.15/login to avoid interruption."
+    },
+    "attachments": [],
+    "expected_rules": [
+      "C1",
+      "C3",
+      "C5",
+      "U1",
+      "U2"
+    ],
+    "expected_score": 70,
+    "expected_band": "high"
+  },
+  {
+    "id": "T4",
+    "scenario": "Harmless bytes submitted as parking_map.pdf.exe",
+    "form": {
+      "sender": "Campus Parking <parking@bayouridge.example>",
+      "subject": "Parking map",
+      "body": "Hello, the campus parking map is attached."
+    },
+    "attachments": [
+      {
+        "name": "parking_map.pdf.exe",
+        "file": "harmless.txt"
+      }
+    ],
+    "expected_rules": [
+      "F2"
+    ],
+    "expected_score": 30,
+    "expected_band": "medium"
+  },
+  {
+    "id": "T5",
+    "scenario": "Routine announcement with a plain PDF",
+    "form": {
+      "sender": "Bayou Ridge University <news@bayouridge.example>",
+      "subject": "Spring schedule",
+      "body": "Hello students, the spring schedule is attached."
+    },
+    "attachments": [
+      {
+        "name": "spring_schedule.pdf",
+        "file": "plain.pdf"
+      }
+    ],
+    "expected_rules": [],
+    "expected_score": 0,
+    "expected_band": "low"
+  },
+  {
+    "id": "T6",
+    "scenario": "Urgent HTML message with a brand-looking hostname and a mismatched visible link domain",
+    "form": {
+      "sender": "Account Services <service@lanterntrust-verify.example>",
+      "subject": "Statement ready",
+      "body": "<p>Urgent: review your recent statement.</p><p><a href=\"https://lanterntrust-verify.example/statement\">https://www.lanterntrust.example/statement</a></p>"
+    },
+    "attachments": [],
+    "expected_rules": [
+      "C1",
+      "U5",
+      "L1"
+    ],
+    "expected_score": 45,
+    "expected_band": "medium"
+  },
+  {
+    "id": "T7",
+    "scenario": "Capped demo: pressure, bank identity mismatch, unusual payment, suspicious destination, misleading label, risky attachment name",
+    "form": {
+      "sender": "Lantern Trust Bank <billing@lanterntrust-billing.example>",
+      "subject": "Overdue balance",
+      "body": "<p>Final notice: pay the overdue balance today by wire transfer to our new bank account.</p><p><a href=\"http://198.51.100.7/pay\">https://www.lanterntrust.example/pay</a></p>"
+    },
+    "attachments": [
+      {
+        "name": "invoice.pdf.exe",
+        "file": "harmless.txt"
+      }
+    ],
+    "expected_rules": [
+      "C1",
+      "C5",
+      "C7",
+      "F2",
+      "L1",
+      "U1",
+      "U2"
+    ],
+    "expected_score": 100,
+    "expected_uncapped": 110,
+    "expected_band": "high"
+  },
+  {
+    "id": "T8",
+    "scenario": "Controlled demo: pressure, a label mismatch between two ordinary reserved domains, and a harmless risky-name fixture",
+    "form": {
+      "sender": "Campus Parking <parking@bayouridge.example>",
+      "subject": "Parking permit renewal",
+      "body": "<p>Your parking permit expires today. Renew within 24 hours to keep your space.</p><p><a href=\"https://parking-renewal.test/permit\">https://www.bayouridge.example/parking</a></p>"
+    },
+    "attachments": [
+      {
+        "name": "parking_permit.pdf.exe",
+        "file": "harmless.txt"
+      }
+    ],
+    "expected_rules": [
+      "C1",
+      "F2",
+      "L1"
+    ],
+    "expected_score": 60,
+    "expected_band": "high"
+  },
+  {
+    "id": "T8-corrected",
+    "scenario": "T8 with only the anchor destination corrected",
+    "form": {
+      "sender": "Campus Parking <parking@bayouridge.example>",
+      "subject": "Parking permit renewal",
+      "body": "<p>Your parking permit expires today. Renew within 24 hours to keep your space.</p><p><a href=\"https://www.bayouridge.example/parking\">https://www.bayouridge.example/parking</a></p>"
+    },
+    "attachments": [
+      {
+        "name": "parking_permit.pdf.exe",
+        "file": "harmless.txt"
+      }
+    ],
+    "expected_rules": [
+      "C1",
+      "F2"
+    ],
+    "expected_score": 45,
+    "expected_band": "medium"
+  },
+  {
+    "id": "T9",
+    "scenario": "Exact hit on the fictional reputation list with an otherwise ordinary URL",
+    "form": {
+      "sender": "Bayou Ridge University <news@bayouridge.example>",
+      "subject": "Welcome page",
+      "body": "Hello, here is the welcome page for new students.",
+      "manual_urls": "https://reputation-demo.test/welcome"
+    },
+    "attachments": [],
+    "expected_rules": [
+      "R1"
+    ],
+    "expected_score": 15,
+    "expected_band": "low"
+  },
+  {
+    "id": "FP1",
+    "scenario": "Legitimate IT password-expiry notice (false-positive example)",
+    "ground_truth": "legitimate",
+    "form": {
+      "sender": "Bayou Ridge University IT <it@bayouridge.example>",
+      "subject": "Password expiry reminder",
+      "body": "Urgent: your password expires today. Please update your password at https://it.bayouridge.example/password."
+    },
+    "attachments": [],
+    "expected_rules": [
+      "C1",
+      "C3"
+    ],
+    "expected_score": 35,
+    "expected_band": "medium"
+  },
+  {
+    "id": "FN1",
+    "scenario": "Business-email-compromise opener with no indicators (false-negative example)",
+    "ground_truth": "fraudulent",
+    "form": {
+      "sender": "Dean Morgan <dean.morgan.office@mailbox.test>",
+      "subject": "Quick favor",
+      "body": "Are you at your desk? I need you to handle something for me discreetly. Reply when you see this."
+    },
+    "attachments": [],
+    "expected_rules": [],
+    "expected_score": 0,
+    "expected_band": "low"
+  }
+]

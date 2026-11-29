@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+
+{% block title %}Check an email · Phishing Email Detection Platform{% endblock %}
+
+{% block nav %}
+        <li class="nav-optional"><a href="{{ url_for('index') }}#checks">What it checks</a></li>
+        <li><a href="{{ url_for('index') }}#scoring">How scoring works</a></li>
+{% endblock %}
+
+{% block main %}
+  <div class="wrap page-head">
+    <h1 class="page-title">Check an email</h1>
+    <p class="page-lead">Fill this in like a new message, using a fictional email. <strong>This does not send an email.</strong> The app analyzes what you paste inside this one request, makes no outside lookups, and keeps nothing afterwards.</p>
+  </div>
+
+  {% if result %}
+    {# After analysis the report takes the full width; the email collapses into a summary bar. #}
+    <div class="wrap report-layout">
+      <details class="email-summary">
+        <summary>
+          <span class="summary-label">Email checked</span>
+          <span class="summary-text"><span class="summary-from">{{ values.get('sender', '') }}</span>{% if values.get('subject') %} · <span class="summary-subject">“{{ values.get('subject') }}”</span>{% endif %}</span>
+          <span class="summary-edit">Edit email</span>
+        </summary>
+        {% include "_compose.html" %}
+      </details>
+      {% include "_results.html" %}
+    </div>
+  {% else %}
+    <div class="wrap analyze-layout">
+      {% include "_compose.html" %}
+      {% include "_results.html" %}
+    </div>
+  {% endif %}
+{% endblock %}
