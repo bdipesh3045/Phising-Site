@@ -17,10 +17,12 @@ Two pages share `templates/base.html`, which holds the sticky translucent header
 
 **Landing, `GET /` (`landing.html`):**
 1. Header: product name, links to What it checks and Scoring, and an "Analyze an email" button that goes to `/analyze`.
-2. Hero: product name (h1), one-line lead, and calls to action. On the right, a local SVG illustration (`static/img/hero-email.svg`) of a fictional Lantern Trust email with the sender domain, urgency line, link, and `statement.pdf.exe` attachment highlighted, and a magnifier showing the real link destination. A static score card (80/100 High: sender 20 + pressure 15 + misleading link 15 + high attachment 30) overlaps its lower-left corner and is labelled "Example result for a fictional email". Below 40rem the card stacks under the image.
+2. Hero: product name (h1), one-line lead, calls to action, and a small note under them ("Course project · No outside lookups · Fictional emails only"; no eyebrow above the heading). On the right, a local SVG illustration (`static/img/hero-email.svg`) of a fictional Lantern Trust email with the sender domain, urgency line, link, and `statement.pdf.exe` attachment highlighted, and a magnifier showing the real link destination. A static score card (80/100 High: sender 20 + pressure 15 + misleading link 15 + high attachment 30) overlaps its lower-left corner and is labelled "Example result for a fictional email". Below 40rem the card stacks under the image.
    Background: soft blue and amber radial glows at the top of the page and a faint dot grid that fades out below the hero. These are CSS only, with no image requests.
 3. How it works: a scroll-linked motion-path diagram of the pipeline (Email in → Validate → Message rules → Link checks → Attachment checks → Scorer → Report). An envelope moves along the SVG path with CSS `offset-path` and `animation-timeline` (a named view timeline on the section, range `contain 0%`–`contain 85%`). The path fills behind it and each stage lights up as it is reached. It is wrapped in `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, so other browsers and reduced-motion users get a static diagram with every stage lit. On narrow screens it switches to a vertical version. The SVG is `aria-hidden`, and a visually hidden ordered list carries the stages for screen readers. It needs no JavaScript and no inline styles.
 4. What it checks: three cards (sender and message, links, attachments).
+
+**Angler scroll scene (landing only, user request 2026-11-29).** A fixed, `aria-hidden` scene in the right gutter: a hooded attacker with a rod at the top and an email at the bottom of the viewport. As the page scrolls, the reel turns, the line pays out, and the hook drops (CSS `animation-timeline: scroll(root block)`; only `transform` and `opacity` animate). At 96% the hook reaches the email; the last 4% lifts both, tilts the email, and shows a red warning badge. Geometry uses a `--u` unit so the scene grows with the gutter (1px at ≥ 80rem, 1.4px at ≥ 96rem, 1.75px at ≥ 120rem). It is hidden below 80rem (no gutter), without scroll-timeline support, and with reduced motion. No JavaScript and no inline styles.
 5. How scoring works: the policy table and band ranges, rendered from `analysis/scoring.py`.
 6. Safe by design: offline, nothing opened, nothing kept, honest about limits.
 
@@ -80,7 +82,9 @@ Two pages share `templates/base.html`, which holds the sticky translucent header
 After a successful analysis the page switches to a full-width report (`templates/_results.html`). The compose window collapses into a one-line `<details class="email-summary">` ("Email checked: From · Subject · Edit email"), which still works without JavaScript.
 
 1. **Verdict.** Left: classification label with icon (Low risk uses a neutral info icon), large score, the band meaning from the brief ("No major indicators detected…", "Manual review recommended.", "Avoid interacting; verify independently."), an SVG score bar, and the band ranges. Right: category point chips (for example "Pressure +15"), **Top reasons** (one finding per scored category, most points first, up to 3), **What to do** (the band advice plus evidence-specific advice), and a checks line (completed · limited · unavailable) linking to "How this was checked".
-2. **Section menu.** A sticky pill bar of plain anchor links: Message (n), Links (n), Attachments (n), How it was checked.
+2. **Section menu.** A sticky, solid (not translucent) pill bar of plain anchor links with count badges. Below 40rem it scrolls sideways with a fade at the right edge: Message (n), Links (n), Attachments (n), How it was checked.
+Each result section is an inset grouped list: one white surface with hairline-separated rows.
+
 3. **Sender and message.** Findings are grouped by source and evidence sentence, so a sentence shows once. Matched phrases are wrapped in `<mark>` by the `highlight` filter, which escapes the text first and adds no other markup. The rule IDs and reasons are listed under the sentence.
 4. **Links.** One row per link: "label → host" (or just the host for plain-text URLs), then the rule reasons. Destination, scheme, hostname, registrable domain, and per-rule evidence sit under "Details". HTTPS caveat below the list.
 5. **Attachments.** One row per file: name, file-risk pill, and "size · extension · signature (status)", then the reasons. SHA-256 and evidence sit under "Details". Hash and file-type caveat below the list.
@@ -154,7 +158,10 @@ There are no gestures on this page, so motion stays small and functional.
 | Result section reveal | Fade in + 8px rise, staggered 40ms per section | 250ms ease-out |
 | Score bar | Width grows from 0 to the score | 400ms ease-out, once on load |
 | Error summary | Appears instantly and takes focus | No animation |
+| Details chevron | Rotates 90° toward the revealed content | 200ms ease-out |
+| Angler scene (landing) | Scroll-linked line, reel, and catch (see §2) | Tied to scroll position |
 
+- Hover colour changes apply only on `(hover: hover)` devices. Anchor links scroll smoothly unless reduced motion is set.
 - No bounce, overshoot, confetti, or looping animation. A high-risk result must not shake or flash.
 - `prefers-reduced-motion: reduce`: no movement. Results appear with a 150ms opacity fade, and the score bar renders at its final width.
 - Animate only `transform` and `opacity` (the score bar uses `transform: scaleX`).
@@ -163,7 +170,7 @@ There are no gestures on this page, so motion stays small and functional.
 
 - Order: one `<h1>`, then `<h2>` for Form and Results, then `<h3>` for each result section.
 - Focus: visible 2px `--focus` ring with a 2px offset on every interactive element. Never remove outlines.
-- After a successful analysis, the Results `<h2>` gets `tabindex="-1"` and receives focus (small JS). Without JS, the `#results` anchor still scrolls there.
+- After a successful analysis, the Results `<h2>` gets `tabindex="-1"` and receives focus (small JS). It is not a control, so it shows no focus ring; every interactive element keeps its ring. Without JS, the `#results` anchor still scrolls there.
 - Tables use `<th scope="col">` and a `<caption>`.
 - Error text says what is wrong and how to fix it, for example "Attachment `report.exe` is larger than the 2 MiB limit."
 

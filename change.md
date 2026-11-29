@@ -163,3 +163,30 @@ Add an entry after each completed milestone. Update the architecture table when 
 - Added `.vercelignore` (tests, docs, Markdown, and the venv are not uploaded). `.gitignore` now excludes `.vercel/`, `.claude/`, `skills-lock.json`, and `.env*`.
 - Design hook fixes: the evidence quote uses a tinted box instead of a side stripe, and the credits heading got a stronger size step.
 - Verification: `uv run pytest` → 176 passed. A simulated Vercel request (`VERCEL=1`, Host `phising-site.vercel.app`, `X-Forwarded-Proto: https`) returned 200 for GET and for a same-origin POST, and 400 for a foreign host.
+
+### 2026-11-29 — UI refinement (Impeccable + Apple design pass) and angler scroll scene
+
+- Status: Implemented and verified (176 tests; headless Chrome at 1280 and 390 px; Chrome at 1440 px with scroll).
+- Files: `static/style.css` (reorganised; about 40 lines of unused rules removed), `templates/landing.html`, `templates/_results.html`, `frontend.md`.
+- **Fixes found in before-screenshots:**
+  - The scoring policy table had no side padding (a later `.breakdown` rule overrode `.policy`). It now has padding and a tinted header row.
+  - Rule-ID chips (`C1`, `L1`, `F2`) used the page background colour on the page background, so they were invisible. They are now tinted chips in a fixed-width column, so wrapped reasons align on mobile.
+  - The programmatically focused "Result" heading drew a full-width blue box. It no longer shows a ring (it is not a control); every control still shows one.
+  - The hero example card used a legacy two-column grid, which wrapped "High risk" onto two lines. Removed.
+  - On mobile, button and nav labels wrapped mid-label. Buttons and nav links no longer wrap.
+- **Refinements:**
+  - Result sections are inset grouped lists (one white surface, hairline rows), and evidence quotes sit in a tinted block inside them. The coverage list uses the same treatment.
+  - The section menu is solid instead of translucent (frontend.md allows only the header to be translucent), with count badges and a right-edge fade on mobile.
+  - The verdict has a divider between score and reasons. The meter track is tinted with the band colour.
+  - "Details" toggles use a rotating chevron.
+  - The landing page has larger section spacing. "Safe by design" is a four-column row with hairlines. The hero eyebrow is now a note under the buttons, with the same text.
+  - Browser surfaces: selection colour, caret colour, underline offset, `text-wrap: balance` and `pretty`. Hover states apply only on `(hover: hover)` devices. Anchor links scroll smoothly unless reduced motion is set.
+- **Angler scroll scene (user request):**
+  - On the landing page's right gutter, a hooded attacker lowers a fishing line as you scroll. At the bottom the hook catches an email, which tilts up and shows a warning badge.
+  - It uses only CSS scroll timelines and no JavaScript, so the CSP is unchanged. It is `aria-hidden`.
+  - It is hidden below 80rem (no room beside the content), without scroll-timeline support (it is decorative), and with reduced motion.
+  - Conflict noted: frontend.md §1 says "calm, not alarming". The user asked for the scene, so it stays small, in the gutter, out of the content column, and on the landing page only.
+- Commands: `uv run pytest` → 176 passed. `impeccable detect` on the changed files → no findings.
+- Chrome at 1440×900: scrolled to 0%, 50%, and 100%. The line descends, the reel turns, and the hook meets the email at the bottom (`--u` = 1.4px).
+- Not verified: Safari 26 and Firefox (Firefox has no scroll timelines, so the scene should stay hidden); a real phone.
+- Credits update (user request): removed the emilkowalski/skills (apple-design) entry from the footer's "Data and guidance" list and from the README tools table.

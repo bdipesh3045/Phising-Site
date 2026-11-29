@@ -113,7 +113,6 @@ Tools and libraries:
 | [pytest](https://github.com/pytest-dev/pytest) | 9.2.0 | MIT | Tests |
 | [uv](https://github.com/astral-sh/uv) | 0.12.8 | MIT / Apache-2.0 | Environment and lockfile |
 | [Public Suffix List](https://github.com/publicsuffix/list) | bundled snapshot | MPL-2.0 | Suffix data used by tldextract |
-| [emilkowalski/skills](https://github.com/emilkowalski/skills) (`apple-design`) | — | — | Interface and motion design guidance during development |
 
 The same credits appear in the footer of every page.
 

@@ -8,15 +8,41 @@
 {% endblock %}
 
 {% block main %}
+    {#- Decorative scroll scene in the right gutter: an attacker lowers a line as the page
+        scrolls and hooks an email at the bottom. CSS scroll timeline only (frontend.md §8). -#}
+    <div class="lure" aria-hidden="true">
+      <svg class="lure-angler" viewBox="0 0 80 112" focusable="false">
+        <line x1="53" y1="86" x2="18" y2="8" class="lure-rod"/>
+        <line x1="53" y1="86" x2="47" y2="73" class="lure-grip"/>
+        <path d="M40 112C41 90 46 72 60 68C72 68 78 84 79 112Z" class="lure-cloak"/>
+        <path d="M64 77C59 80 54 80 49.5 79" class="lure-arm"/>
+        <path d="M49 52C48 36 55 27 63 27C71 27 78 36 77 52C76 62 70 68 63 68C55 68 50 62 49 52Z" class="lure-cloak"/>
+        <ellipse cx="58" cy="50" rx="7" ry="8.5" class="lure-face"/>
+        <circle cx="55.5" cy="49" r="1.1" class="lure-eye"/><circle cx="60.5" cy="49" r="1.1" class="lure-eye"/>
+        <circle cx="42.5" cy="71.5" r="5.5" class="lure-reel-body"/>
+        <g class="lure-reel"><line x1="42.5" y1="71.5" x2="42.5" y2="66.5" class="lure-reel-arm"/><circle cx="42.5" cy="66" r="1.4" class="lure-reel-knob"/></g>
+      </svg>
+      <div class="lure-reach">
+        <div class="lure-drop">
+          <svg class="lure-hook" viewBox="0 0 16 24" focusable="false"><circle cx="11" cy="3" r="2"/><path d="M11 5V15A4.5 4.5 0 0 1 2 15V10L4.5 12.5"/></svg>
+        </div>
+      </div>
+      <svg class="lure-mail" viewBox="0 0 30 22" focusable="false">
+        <rect x="1" y="1" width="28" height="20" rx="3" class="lure-mail-body"/>
+        <path d="M3.5 4L15 13L26.5 4" class="lure-mail-flap"/>
+        <g class="lure-badge"><circle cx="28" cy="2" r="5"/><path d="M28 -0.5V2.6M28 4.6V4.7"/></g>
+      </svg>
+    </div>
+
     <section class="wrap hero" aria-labelledby="page-title">
       <div class="hero-text">
-        <p class="eyebrow">Course project · No outside lookups · Fictional emails only</p>
         <h1 id="page-title" class="display">Phishing Email Detection Platform</h1>
         <p class="lead">Paste a suspicious email and see how risky it looks, with the evidence behind every point.</p>
         <div class="actions">
           <a class="button primary" href="{{ url_for('compose') }}">Analyze an email</a>
           <a class="button secondary" href="#scoring">How scoring works</a>
         </div>
+        <p class="hero-note">Course project · No outside lookups · Fictional emails only</p>
       </div>
 
       <figure class="hero-visual">

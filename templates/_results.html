@@ -15,7 +15,7 @@
 {%- endmacro -%}
 
 <section class="results{% if result %} report{% else %} panel{% endif %}" id="results" aria-labelledby="results-heading"{% if result %} data-has-result{% endif %}>
-  <h2 id="results-heading" tabindex="-1"{% if result %} class="report-eyebrow"{% endif %}>{{ "Result" if result else "Results" }}</h2>
+  <h2 id="results-heading" tabindex="-1"{% if result %} class="report-title"{% endif %}>{{ "Result" if result else "Results" }}</h2>
 
   {% if failed %}
     <div class="state state-failed reveal">
