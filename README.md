@@ -33,6 +33,14 @@ A hosted copy processes pasted text on Vercel's servers. The app still makes no 
 uv run pytest
 ```
 
+Measure detection on the 40-email held-out set (20 phishing, 20 legitimate) that was written after the rules were finalized and is never used to tune them:
+
+```bash
+uv run python evaluate_holdout.py > docs/holdout_evaluation.md
+```
+
+Baseline (2026-12-02): recall 55% (11/20), precision 100%, 0 false positives. See [docs/holdout_evaluation.md](docs/holdout_evaluation.md). `tests/test_holdout.py` fails if a change lowers these numbers.
+
 Print the expected-versus-actual table for every sample (used in the report):
 
 ```bash
@@ -66,6 +74,7 @@ Form (/analyze) → parse.py (validate, decode subject, canonical domains)
 | `analysis/scoring.py` | Scoring policy (single source for the page's policy table) |
 | `analysis/pipeline.py` | Runs the analyzers and aggregates their findings |
 | `data/organizations.json` | Fictional catalog: Bayou Ridge University, Lantern Trust Bank |
+| `data/brands.json` | Offline list of 21 commonly impersonated brands (PayPal, Microsoft, DHL, …) with their real domains and the hostname tokens used for look-alike checks |
 | `data/reputation_examples.json` | Fictional, versioned host list for exact-match lookups |
 | `tests/` | Unit, route, and fixture tests (T1–T9 and the link-change demo) |
 
@@ -86,6 +95,9 @@ Each category counts once per email. The attachment category uses the highest fi
 U1 (plain HTTP), the bulk-mail cue, and the PDF opening-action marker are informational and carry zero points.
 
 ### Demo
+
+The checker's empty results panel lists fictional samples (`data/samples.json`, copied from the graded fixtures and kept identical by a test). Each one is a plain link, `/analyze?sample=T3`, that fills the form without JavaScript. After a result, **Print or save as PDF** prints the report with every detail expanded.
+
 
 | Input | Expected |
 |---|---|
@@ -129,4 +141,6 @@ Other sources used for rule choices:
 - Rules are fixed English word lists. Synonyms, other languages, and text inside images are missed. Unusual layouts (for example, a heading followed by a paragraph) are deliberately not joined into one phrase.
 - Hidden-text detection reads `hidden` and inline `display:none` / `visibility:hidden`. Text hidden by stylesheet classes is still scanned, but it is labelled as visible body text.
 - Links are never opened: no redirects, shortener expansion, certificates, or live reputation.
+- Brand look-alike checks only know the brands in `data/organizations.json` and `data/brands.json`. A display name that happens to match a brand alias (for example "Apple") can raise C5.
+- Held-out misses show the main blind spots: conversational business-email compromise, QR-code lures, HTML attachments, and plainly worded file-share links. Each category scores once, so a gift-card request alone (C7) stays at 15 points.
 - Attachments are inspected statically. Legacy Office (OLE2) macro streams, archive contents, and hex-escaped PDF names are not decoded.

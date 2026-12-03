@@ -7,6 +7,7 @@ from dataclasses import dataclass
 from analysis.domains import (
     canonical_host,
     host_in_domain,
+    lookalike_organizations,
     lookalike_reason,
     organizations,
     organizations_named_in,
@@ -31,15 +32,23 @@ URGENCY = (
     r"\blast (?:chance|warning)\b",
     r"\btime[- ]sensitive\b",
     r"\bdo not delay\b",
+    r"\bwithout delay\b",
+    r"\bpromptly\b",
+    r"\bmandatory\b",
+    r"\baction (?:is )?required\b",
+    r"\brequired action\b",
 )
 LOSS = r"(?:suspended|locked|closed|deactivated|disabled|terminated|restricted|deleted|blocked|frozen)"
 THREAT = (
-    rf"\b(?:account|access|mailbox|service|card|membership|email)\b(?:\W+\w+){{0,4}}?\W+"
+    rf"\b(?:account|access|mailbox|service|card|membership|email|profile)\b(?:\W+\w+){{0,4}}?\W+"
     rf"(?:will be|has been|is being|may be|could be|be)\s+(?:temporarily\s+|permanently\s+)?{LOSS}\b",
     r"\b(?:suspend|lock|close|deactivate|disable|terminate|restrict|delete|block|freeze)\s+"
     r"your\s+(?:account|access|mailbox|card|email)\b",
     r"\blos(?:e|ing)\s+(?:all\s+)?(?:access|your (?:account|data|files|email))\b",
     r"\blegal action\b",
+    r"\b(?:account|access|mailbox|service|profile|email|messages?|password)\b(?:\W+\w+){0,4}?\W+"
+    r"(?:will|may|could)\s+(?:stop working|expire|be interrupted|be lost|be removed)\b",
+    r"\b(?:stop|unable to|no longer) (?:receiving|receive|send|sending) (?:new |incoming )?(?:emails?|messages?|mail)\b",
 )
 REQUEST_VERB = (
     r"(?:enter|re-?enter|type|send|e-?mail|provide|share|submit|confirm|verify|validate|"
@@ -47,7 +56,8 @@ REQUEST_VERB = (
 )
 CREDENTIAL = (
     r"(?:password|passcode|passphrase|pin(?: number| code)?|one[- ]time (?:code|password|passcode)|"
-    r"otp|verification code|2fa code|login (?:details|credentials)|credentials)"
+    r"otp|verification code|2fa code|(?:login|log-?in|sign-?in) (?:details|credentials|information|info)|"
+    r"username and password|credentials)"
 )
 IDENTIFIER = (
     r"(?:social security(?: number)?|ssn|(?:credit |debit )?card (?:number|details)|cvv|cvc|"
@@ -58,13 +68,16 @@ IDENTIFIER = (
 CREDENTIAL_REQUEST = (
     rf"\b{REQUEST_VERB}\b(?:\W+\w+){{0,5}}?\W+{CREDENTIAL}\b",
     r"\b(?:verify|confirm|validate|re-?activate)\s+(?:your\s+)?(?:account|identity|login|mailbox|email account)\b",
+    # A prompt to sign in through the email: "log in to restore access", "sign in here to keep receiving".
+    r"\b(?:sign|log) ?in (?:here|now|below|(?:here |now )?to (?:restore|keep|continue|verify|avoid|unlock|reactivate|confirm|update))\b",
 )
 DATA_REQUEST = (rf"\b{REQUEST_VERB}\b(?:\W+\w+){{0,6}}?\W+{IDENTIFIER}\b",)
 PAYMENT_VERB = re.compile(r"\b(?:pay|paid|payment|transfer|wire|remit|purchase|buy|send)\b")
 PAYMENT_TRIGGER = re.compile(
     r"\b(?:gift ?cards?|(?:itunes|google play|steam) cards?|wire transfer|bitcoin|crypto(?:currency)?|"
     r"new bank (?:details|account|information)|(?:changed|updated|different) "
-    r"(?:bank|account|payment) (?:details|account|information)|different account)\b"
+    r"(?:bank|account|payment) (?:details|account|information)|different account|"
+    r"new (?:vendor|supplier|payee|beneficiary)|(?:urgent|confidential) (?:payment|wire|transfer))\b"
 )
 BULK_CUE = (
     r"\bunsubscribe\b",
@@ -199,13 +212,25 @@ def identity_findings(email: EmailInput) -> tuple[tuple[Finding, ...], tuple[Cov
             "The display name shows an email address, which is an identity claim. Its domain does not match the address the message came from.",
         ))
 
-    catalog = ", ".join(org.name for org in organizations())
+    claimed_orgs = {org.name for org in organizations_named_in(sender.display_name)}
+    for org, resemblance in lookalike_organizations(sender.domain):
+        if org.name in claimed_orgs:
+            continue  # already reported above, with the display-name claim
+        findings.append(Finding(
+            "C5", "sender_mismatch", "From",
+            f"Sender domain {_shown(sender.domain)} · {org.name} uses {', '.join(org.domains)}",
+            f"The sender domain {resemblance}, but it does not belong to {org.name}.",
+        ))
+
+    catalog_size = len(organizations())
     identity = Coverage(
         "Sender identity (C5)",
         "completed" if compared else "limited",
-        "Compared the display name's identity claim with the sender domain. The pasted From line still cannot authenticate the sender."
+        "Compared the display name's identity claim with the sender domain, and checked the sender domain "
+        f"against {catalog_size} catalog organizations for look-alikes. The pasted From line still cannot authenticate the sender."
         if compared
-        else f"The display name names no catalog organization ({catalog}) and shows no address, so there was no claim to compare. The pasted From line cannot authenticate the sender.",
+        else f"The display name names none of the {catalog_size} catalog organizations and shows no address, so there was no "
+        "claim to compare. The sender domain was still checked for look-alikes. The pasted From line cannot authenticate the sender.",
     )
 
     if email.reply_to is None:

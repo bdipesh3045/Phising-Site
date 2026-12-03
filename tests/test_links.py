@@ -126,3 +126,48 @@ def test_combined_limit_reserves_room_for_manual_urls():
     assert len(results) == links.MAX_LINKS
     assert sum(r.source.startswith("Extra links") for r in results) == 5
     assert coverage[0].status == "limited" and "over the 50-link limit" in coverage[0].note
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        "<a href='http://x.test'>Verify <a href='http://y.test'>here</a>",
+        "<a href='http://x.test'><a href='http://y.test'>click</a></a>",
+        "<a href='http://x.test'>" * 5,
+    ],
+)
+def test_nested_or_unclosed_anchors_are_all_inspected(body):
+    """Regression: nested anchors used to crash link extraction (HTTP 500, no score)."""
+    results = link_results(body)
+    hosts = {r.hostname for r in results}
+    assert "x.test" in hosts
+    assert all(r.status == "completed" for r in results)
+
+
+@pytest.mark.parametrize(
+    "url",
+    [
+        "https://paypa1-support.test/login",   # digit swap inside a hyphenated label
+        "https://paypal-security.test/",       # exact brand token on someone else's domain
+        "https://app1e.test/id",               # short brand, digit swap
+        "https://micros0ft-login.test/",
+        "https://rnicrosoft.test/",            # "rn" imitating "m" (close spelling)
+        "https://netfIix-billing.test/",       # capital I for l (folds to "netfiix", close spelling)
+    ],
+)
+def test_common_brand_lookalikes_trigger_u5(url):
+    (result,) = link_results(manual_urls=url)
+    assert "U5" in rule_ids(result)
+
+
+@pytest.mark.parametrize("url", ["https://www.paypal.com/signin", "https://login.microsoftonline.com/", "https://bayouridge.example/"])
+def test_real_brand_domains_do_not_trigger_u5(url):
+    (result,) = link_results(manual_urls=url)
+    assert "U5" not in rule_ids(result)
+
+
+def test_generic_words_are_not_brand_tokens():
+    """Microsoft owns office.com and live.com, but "office" and "live" alone are not brand evidence."""
+    results = link_results(manual_urls="https://office-supplies.test/\nhttps://live-music.test/")
+    assert len(results) == 2
+    assert all("U5" not in rule_ids(result) for result in results)

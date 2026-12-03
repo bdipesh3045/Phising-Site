@@ -28,6 +28,9 @@ LEET_CHARS = frozenset("013457@$")
 MIN_LETTERS_FOR_LEET = 2
 
 TOKEN = re.compile(r"\S+")
+# Four or more single letters separated by single spaces ("u r g e n t") are rejoined for
+# matching, so spacing a keyword out does not hide it. Evidence still shows the original.
+SPACED_LETTERS = re.compile(r"(?<!\w)(?:[^\W\d_] ){3,}[^\W\d_](?!\w)")
 SENTENCE_BREAK = re.compile(r"(?<=[.!?])\s+|\n+")
 MAX_EXCERPT_CHARS = 200
 EXCERPT_LEAD_CHARS = 80
@@ -53,7 +56,8 @@ def strip_invisible(text: str) -> str:
 
 def fold(text: str) -> str:
     """Matching form: NFKC, no invisible characters, case-folded, targeted look-alike repair."""
-    return TOKEN.sub(_fold_token, basic_fold(text))
+    folded = SPACED_LETTERS.sub(lambda m: m.group(0).replace(" ", ""), basic_fold(text))
+    return TOKEN.sub(_fold_token, folded)
 
 
 def basic_fold(text: str) -> str:

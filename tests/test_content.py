@@ -169,3 +169,52 @@ def test_no_identity_claim_is_reported_as_limited_coverage():
     coverage = {entry.check: entry for entry in content.analyze(email)[1]}
     assert coverage["Sender identity (C5)"].status == "limited"
     assert coverage["Reply-To comparison (C6)"].status == "not provided"
+
+
+def test_display_name_claiming_common_brand_from_lookalike_domain_triggers_c5():
+    (finding,) = analyze(sender="PayPal Security <service@paypa1-support.test>")
+    assert finding.rule_id == "C5"
+    assert "PayPal" in finding.reason
+
+
+def test_lookalike_sender_domain_without_display_name_triggers_c5():
+    (finding,) = analyze(sender="service@paypa1.test")
+    assert finding.rule_id == "C5"
+    assert "digits" in finding.reason
+
+
+def test_brand_from_its_real_domain_is_fine():
+    assert analyze(sender="PayPal <service@paypal.com>") == ()
+    assert analyze(sender="Microsoft 365 <no-reply@accounts.microsoft.com>") == ()
+
+
+# ---- Wider wording (synonyms, sign-in prompts, spaced letters, vendor fraud) ---------
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Kindly update your login information promptly.", ["C1", "C3"]),
+        ("Mandatory action required for all staff.", ["C1"]),
+        ("Your profile will stop working tomorrow.", ["C2"]),
+        ("You will stop receiving new messages.", ["C2"]),
+        ("Sign in here to keep receiving email.", ["C3"]),
+        ("Please log in to restore access.", ["C3"]),
+        ("U R G E N T: send your p a s s w o r d.", ["C1", "C3"]),
+        ("Please process a payment to our new vendor today.", ["C7"]),
+    ],
+)
+def test_wider_wording_rules(text, expected):
+    assert rules(analyze(text)) == expected
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "We will never ask you to sign in here to verify anything.",
+        "The library promptness award goes to a b c.",  # short spaced run is left alone
+        "Sign in to the portal from the university homepage as usual.",
+        "Our new vendor fair is on Friday.",  # no payment wording
+    ],
+)
+def test_wider_wording_negative_cases(text):
+    assert analyze(text) == ()

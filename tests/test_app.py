@@ -198,3 +198,38 @@ def test_trusted_hosts_local_and_vercel():
     assert trusted_hosts({}) == ["127.0.0.1", "localhost"]
     hosted = trusted_hosts({"VERCEL": "1", "EXTRA_TRUSTED_HOSTS": "phish.example.edu, "})
     assert hosted == ["127.0.0.1", "localhost", ".vercel.app", "phish.example.edu"]
+
+
+def test_nested_anchor_html_still_gets_a_score(client):
+    """Regression: unclosed nested links used to make the analyzer fail with HTTP 500."""
+    form = VALID | {"body": "<a href=http://x.test>Verify <a href=http://y.test>here</a>"}
+    assert client.post("/analyze", data=form).status_code == 200
+
+
+def test_sample_link_prefills_the_form(client):
+    page = client.get("/analyze?sample=T3").get_data(as_text=True)
+    assert "alerts@lanterntrust-secure.example" in page
+    assert 'aria-current="true"' in page
+
+
+def test_unknown_sample_shows_an_empty_form(client):
+    page = client.get("/analyze?sample=../../etc/passwd").get_data(as_text=True)
+    assert 'aria-current="true"' not in page
+    assert 'value=""' in page
+
+
+def test_demo_samples_match_the_graded_fixtures():
+    """The demo panel must show exactly the emails the evaluation reports on."""
+    from app import demo_samples
+    from conftest import FIXTURES
+
+    fixtures = {f["id"]: f for f in FIXTURES}
+    for sample in demo_samples():
+        assert sample["form"] == fixtures[sample["id"]]["form"]
+        assert fixtures[sample["id"]]["attachments"] == []
+
+
+def test_result_page_offers_print_and_compact_header(client):
+    page = client.post("/analyze", data=VALID).get_data(as_text=True)
+    assert "print-report" in page
+    assert "is-compact" in page

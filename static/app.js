@@ -12,6 +12,23 @@ document.addEventListener("DOMContentLoaded", () => {
   const form = document.querySelector(".analyze-form");
   if (!form) return; // landing page
 
+  // Printing needs JavaScript, so the button stays hidden without it.
+  const printButton = document.querySelector(".print-report");
+  if (printButton) {
+    printButton.hidden = false;
+    printButton.addEventListener("click", () => window.print());
+  }
+  // Closed <details> do not print their contents: open them for printing, then restore.
+  let closedForPrint = [];
+  window.addEventListener("beforeprint", () => {
+    closedForPrint = Array.from(document.querySelectorAll(".report details:not([open]):not(.email-summary)"));
+    closedForPrint.forEach((d) => { d.open = true; });
+  });
+  window.addEventListener("afterprint", () => {
+    closedForPrint.forEach((d) => { d.open = false; });
+    closedForPrint = [];
+  });
+
   const summary = document.getElementById("error-summary");
   const results = document.querySelector("[data-has-result]");
   if (summary) summary.focus();

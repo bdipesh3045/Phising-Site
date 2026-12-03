@@ -1,0 +1,30 @@
+{
+  "source": "Offline list of commonly impersonated brands (local reference data; never queried online)",
+  "version": "2026-12-02",
+  "note": "domains are the brand's real sending/web domains. labels are the hostname tokens that count as the brand in look-alike checks; they omit generic words (office, live, chase) to limit false positives. aliases are matched as whole words in display names and link text.",
+  "organizations": [
+    {"name": "PayPal", "aliases": ["PayPal"], "domains": ["paypal.com"], "labels": ["paypal"]},
+    {"name": "Microsoft", "aliases": ["Microsoft", "Microsoft 365", "Office 365", "Outlook", "OneDrive", "SharePoint"],
+     "domains": ["microsoft.com", "microsoftonline.com", "office.com", "outlook.com", "live.com", "sharepoint.com", "onedrive.com"],
+     "labels": ["microsoft", "microsoftonline", "office365", "outlook", "onedrive", "sharepoint"]},
+    {"name": "Google", "aliases": ["Google", "Gmail", "Google Drive"], "domains": ["google.com", "gmail.com"], "labels": ["google", "gmail"]},
+    {"name": "Apple", "aliases": ["Apple", "Apple Support", "Apple ID", "iCloud"], "domains": ["apple.com", "icloud.com"], "labels": ["apple", "icloud", "appleid"]},
+    {"name": "Amazon", "aliases": ["Amazon", "Amazon Prime"], "domains": ["amazon.com"], "labels": ["amazon"]},
+    {"name": "Netflix", "aliases": ["Netflix"], "domains": ["netflix.com"], "labels": ["netflix"]},
+    {"name": "Facebook", "aliases": ["Facebook", "Meta"], "domains": ["facebook.com", "facebookmail.com", "meta.com"], "labels": ["facebook", "facebookmail"]},
+    {"name": "Instagram", "aliases": ["Instagram"], "domains": ["instagram.com"], "labels": ["instagram"]},
+    {"name": "LinkedIn", "aliases": ["LinkedIn"], "domains": ["linkedin.com"], "labels": ["linkedin"]},
+    {"name": "DocuSign", "aliases": ["DocuSign"], "domains": ["docusign.com", "docusign.net"], "labels": ["docusign"]},
+    {"name": "Dropbox", "aliases": ["Dropbox"], "domains": ["dropbox.com"], "labels": ["dropbox"]},
+    {"name": "DHL", "aliases": ["DHL", "DHL Express"], "domains": ["dhl.com"], "labels": ["dhl"]},
+    {"name": "FedEx", "aliases": ["FedEx"], "domains": ["fedex.com"], "labels": ["fedex"]},
+    {"name": "UPS", "aliases": ["UPS"], "domains": ["ups.com"], "labels": ["ups"]},
+    {"name": "USPS", "aliases": ["USPS", "US Postal Service"], "domains": ["usps.com"], "labels": ["usps"]},
+    {"name": "Chase", "aliases": ["Chase Bank", "JPMorgan Chase"], "domains": ["chase.com"], "labels": ["chase"]},
+    {"name": "Bank of America", "aliases": ["Bank of America"], "domains": ["bankofamerica.com", "bofa.com"], "labels": ["bankofamerica"]},
+    {"name": "Wells Fargo", "aliases": ["Wells Fargo"], "domains": ["wellsfargo.com"], "labels": ["wellsfargo"]},
+    {"name": "Coinbase", "aliases": ["Coinbase"], "domains": ["coinbase.com"], "labels": ["coinbase"]},
+    {"name": "IRS", "aliases": ["IRS", "Internal Revenue Service"], "domains": ["irs.gov"], "labels": ["irs"]},
+    {"name": "Zoom", "aliases": ["Zoom Video", "Zoom Meetings"], "domains": ["zoom.us"], "labels": ["zoom"]}
+  ]
+}

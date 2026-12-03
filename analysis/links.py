@@ -67,10 +67,15 @@ def extract(email: EmailInput) -> tuple[list[Candidate], int]:
     body: list[Candidate] = []
     if email.body_format == "html":
         soup = clean_soup(email.body)
-        for anchor in soup.find_all(["a", "area"], href=True):
+        anchors = soup.find_all(["a", "area"], href=True)
+        # Read every anchor before removing any: unclosed <a> tags nest, and removing an
+        # outer anchor first would also destroy the inner ones still waiting in the list.
+        for anchor in anchors:
             label = " ".join(anchor.get_text(" ").split()) or anchor.get("alt") or None
             body.append(Candidate("Message body (HTML link)", label, str(anchor["href"]).strip()))
-            anchor.decompose()  # its visible text is the label, not another destination
+        for anchor in anchors:
+            if not anchor.decomposed:
+                anchor.decompose()  # its visible text is the label, not another destination
         mark_block_breaks(soup)
         body += _text_urls(soup.get_text(" "), "Message body (text)")
     else:
