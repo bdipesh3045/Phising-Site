@@ -190,3 +190,43 @@ Add an entry after each completed milestone. Update the architecture table when 
 - Chrome at 1440×900: scrolled to 0%, 50%, and 100%. The line descends, the reel turns, and the hook meets the email at the bottom (`--u` = 1.4px).
 - Not verified: Safari 26 and Firefox (Firefox has no scroll timelines, so the scene should stay hidden); a real phone.
 - Credits update (user request): removed the emilkowalski/skills (apple-design) entry from the footer's "Data and guidance" list and from the README tools table.
+
+### 2026-12-02 — Review fixes: crash, brand catalog, wording, held-out evaluation
+
+- Status: Implemented and verified.
+- Files:
+  - `analysis/links.py`: link extraction reads every anchor before deleting any. Nested or unclosed `<a>` tags used to crash the analyzer (HTTP 500, no score), which an attacker could use to avoid a verdict.
+  - `data/brands.json` (new) and `analysis/domains.py`: the catalog now loads the fictional organizations plus 21 commonly impersonated brands. An optional `labels` list sets which hostname tokens count as the brand, so generic words such as "office" and "live" do not. The look-alike check now also tests each hyphen-separated part of a domain and digit swaps (`paypa1`, `app1e`, `micros0ft`). Added `lookalike_organizations()`.
+  - `analysis/content.py`: C5 also fires when the sender domain imitates a catalog brand with no display-name claim. Wider wording: C1 (`promptly`, `without delay`, `mandatory`, `action required`), C2 (`will stop working`, `stop receiving messages`, `profile`), C3 (`login information`, `username and password`, "sign in here to…" / "log in to restore…"), C7 (`new vendor/supplier/payee`, `urgent/confidential payment`). The coverage note gives the catalog size instead of naming every organization.
+  - `analysis/text.py`: `fold()` rejoins four or more spaced-out single letters (`U R G E N T`) before matching.
+  - `tests/fixtures/holdout.json`, `evaluate_holdout.py`, `docs/holdout_evaluation.md`, `tests/test_holdout.py` (new): 40-sample held-out set, metrics script, results, and a regression floor.
+  - Tests added in `tests/test_links.py`, `tests/test_content.py`, and `tests/test_app.py`.
+- Decisions:
+  - The held-out set was written after the rule changes and run once. Rules were not changed afterward, so the numbers are a fair baseline. Tune future rules on `emails.json` and only re-measure on `holdout.json`.
+  - Real brand domains appear only as local reference data and in legitimate held-out samples. Attacker domains stay on reserved TLDs.
+- Verification:
+  - `pytest`: 206 passed (176 before).
+  - `evaluate.py`: all 13 original fixtures still match; `docs/evaluation.md` is unchanged.
+  - `evaluate_holdout.py`: TP 11, FN 9, FP 0, TN 20. Recall 55%, precision 100%, F1 71%, accuracy 78%.
+- Remaining work, from the held-out misses:
+  - H-P09: C7 needs "payments" (plural) and "sent to the new account" as payment wording.
+  - H-P15: `.html`/`.htm` attachments are not flagged. They are a common credential-phishing vector.
+  - H-P04, H-P09: one category scores at most 15–20, so a clear gift-card or bank-change fraud email stays low. Consider weighting C7 higher.
+  - H-P16, H-P17, H-P20: QR-code lures, plain file-share links, and conversational openers have no rule. Document them as limitations or add rules, then re-measure.
+
+### 2026-12-02 — Landing polish (impeccable craft-floor pass)
+
+- Status: Implemented and checked in the browser at 1280×820 and 375×812.
+- Files: `static/style.css`, `templates/landing.html`, `static/img/hero-email.svg`, `frontend.md`.
+- Changes: warm paper/ink neutrals replace the Apple palette (`--bg #f4f3ef`, `--text #17181b`, `--muted #5d5f66`, `--border #d7d5ce`; the blue accent and band colors are unchanged); removed the radial glows and dot grid behind the hero; the h1 now says what the tool does instead of repeating the product name; "What it checks" is a ruled list instead of three identical cards, and the monospace labels above headings are gone (rule ranges now follow the description); leftover hard-coded colors now use the tokens.
+- Not changed: the checker and results UI (already specific to the product), the scroll-driven pipeline diagram, and the angler scene.
+- Verification: `pytest` 206 passed; no horizontal scroll at 375px.
+
+### 2026-12-02 — Checker: demo samples, print report, compact header
+
+- Status: Implemented and checked in the browser at 1280×820 and 375×812.
+- Files: `app.py` (`demo_samples()`, `GET /analyze?sample=<id>`), `data/samples.json` (new), `templates/_results.html`, `templates/analyze.html`, `static/style.css`, `static/app.js`, `tests/test_app.py`.
+- How it works: the empty results panel lists six fictional samples (T1, T2, T3, T6, FP1, FN1). Each is a link that re-renders the form with that sample's fields, and unknown ids fall back to an empty form. With JavaScript, a result shows a **Print or save as PDF** button. Before printing, `app.js` opens every closed `<details>` in the report and closes them again afterwards. Print CSS hides the header, footer, form, and section menu. After a result, the page intro shrinks so the verdict sits in the first viewport.
+- Decisions: the samples are copied from `tests/fixtures/emails.json` because `tests/` is not deployed to Vercel, and `test_demo_samples_match_the_graded_fixtures` keeps the two identical. Only samples without attachments are offered, because a link cannot fill a file input.
+- Verification: `pytest` 210 passed. T3 loaded from the panel and analyzed to 70, high. Not verified: the browser's print preview itself, because the automation cannot open the print dialog.
+

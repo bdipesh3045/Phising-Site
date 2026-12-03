@@ -17,10 +17,10 @@ Two pages share `templates/base.html`, which holds the sticky translucent header
 
 **Landing, `GET /` (`landing.html`):**
 1. Header: product name, links to What it checks and Scoring, and an "Analyze an email" button that goes to `/analyze`.
-2. Hero: product name (h1), one-line lead, calls to action, and a small note under them ("Course project · No outside lookups · Fictional emails only"; no eyebrow above the heading). On the right, a local SVG illustration (`static/img/hero-email.svg`) of a fictional Lantern Trust email with the sender domain, urgency line, link, and `statement.pdf.exe` attachment highlighted, and a magnifier showing the real link destination. A static score card (80/100 High: sender 20 + pressure 15 + misleading link 15 + high attachment 30) overlaps its lower-left corner and is labelled "Example result for a fictional email". Below 40rem the card stacks under the image.
-   Background: soft blue and amber radial glows at the top of the page and a faint dot grid that fades out below the hero. These are CSS only, with no image requests.
+2. Hero: a plain-language headline (h1, "See why an email looks like phishing."; the product name stays in the header), one-line lead, calls to action, and a small note under them ("Course project · No outside lookups · Fictional emails only"; no eyebrow above the heading). On the right, a local SVG illustration (`static/img/hero-email.svg`) of a fictional Lantern Trust email with the sender domain, urgency line, link, and `statement.pdf.exe` attachment highlighted, and a magnifier showing the real link destination. A static score card (80/100 High: sender 20 + pressure 15 + misleading link 15 + high attachment 30) overlaps its lower-left corner and is labelled "Example result for a fictional email". Below 40rem the card stacks under the image.
+   Background: plain warm paper (`--bg`). The earlier radial glows and dot grid were removed in the 2026-12-02 polish pass as generic decoration.
 3. How it works: a scroll-linked motion-path diagram of the pipeline (Email in → Validate → Message rules → Link checks → Attachment checks → Scorer → Report). An envelope moves along the SVG path with CSS `offset-path` and `animation-timeline` (a named view timeline on the section, range `contain 0%`–`contain 85%`). The path fills behind it and each stage lights up as it is reached. It is wrapped in `@supports (animation-timeline: view())` and `prefers-reduced-motion: no-preference`, so other browsers and reduced-motion users get a static diagram with every stage lit. On narrow screens it switches to a vertical version. The SVG is `aria-hidden`, and a visually hidden ordered list carries the stages for screen readers. It needs no JavaScript and no inline styles.
-4. What it checks: three cards (sender and message, links, attachments).
+4. What it checks: a ruled list, one row per analyzer (sender and message, links, attachments): heading, description, and the rule range in monospace on the right (below the text on narrow screens). No cards and no labels above headings.
 
 **Angler scroll scene (landing only, user request 2026-11-29).** A fixed, `aria-hidden` scene in the right gutter: a hooded attacker with a rod at the top and an email at the bottom of the viewport. As the page scrolls, the reel turns, the line pays out, and the hook drops (CSS `animation-timeline: scroll(root block)`; only `transform` and `opacity` animate). At 96% the hook reaches the email; the last 4% lifts both, tilts the email, and shows a red warning badge. Geometry uses a `--u` unit so the scene grows with the gutter (1px at ≥ 80rem, 1.4px at ≥ 96rem, 1.75px at ≥ 120rem). It is hidden below 80rem (no gutter), without scroll-timeline support, and with reduced motion. No JavaScript and no inline styles.
 5. How scoring works: the policy table and band ranges, rendered from `analysis/scoring.py`.
@@ -124,7 +124,7 @@ Light theme only (user decision, 2026-11-28: no dark background). All text meets
 
 ```css
 :root {
-  --bg: #f5f5f7;  --surface: #ffffff;  --text: #1d1d1f;  --muted: #6e6e73;
+  --bg: #f4f3ef;  --surface: #fffefb;  --text: #17181b;  --muted: #5d5f66;  --border: #d7d5ce;
   --border: #d2d2d7;  --accent: #0066cc;  --focus: #0071e3;
   --low: #5b6470;  --medium: #b25000;  --high: #c9302c;   /* low is neutral, not green */
 }

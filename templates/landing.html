@@ -36,7 +36,7 @@
 
     <section class="wrap hero" aria-labelledby="page-title">
       <div class="hero-text">
-        <h1 id="page-title" class="display">Phishing Email Detection Platform</h1>
+        <h1 id="page-title" class="display">See why an email looks like phishing.</h1>
         <p class="lead">Paste a suspicious email and see how risky it looks, with the evidence behind every point.</p>
         <div class="actions">
           <a class="button primary" href="{{ url_for('compose') }}">Analyze an email</a>
@@ -99,21 +99,21 @@
     <section class="wrap section" id="checks" aria-labelledby="checks-title">
       <h2 id="checks-title" class="section-title">What it checks</h2>
       <p class="section-lead">Three local analyzers read the email as data. Every finding names the rule, where it was found, and the exact evidence.</p>
-      <div class="check-grid">
+      <div class="check-list">
         <article class="check">
-          <p class="check-tag">C1–C7</p>
           <h3>Sender and message</h3>
           <p>Urgency, threats, requests for passwords or bank details, unusual payment instructions, and a sender or Reply-To that does not match the organization it claims to be.</p>
+          <p class="check-rules">C1–C7</p>
         </article>
         <article class="check">
-          <p class="check-tag">U1–U10 · L1–L2</p>
           <h3>Links</h3>
           <p>IP addresses, look-alike brand domains, shorteners, unusual ports, and link text that points somewhere else. Links are compared as text and never opened.</p>
+          <p class="check-rules">U1–U10 · L1–L2 · R1</p>
         </article>
         <article class="check">
-          <p class="check-tag">Static inspection</p>
           <h3>Attachments</h3>
           <p>Risky or double extensions, file signatures that do not match the name, macro and PDF active-content markers, size, and SHA-256. Files are never run or previewed.</p>
+          <p class="check-rules">F1–F10</p>
         </article>
       </div>
     </section>

@@ -1,11 +1,11 @@
 /* Tokens and rules follow frontend.md §7–8. */
 :root {
   color-scheme: light;
-  --bg: #f5f5f7;
-  --surface: #ffffff;
-  --text: #1d1d1f;
-  --muted: #6e6e73;
-  --border: #d2d2d7;
+  --bg: #f4f3ef;
+  --surface: #fffefb;
+  --text: #17181b;
+  --muted: #5d5f66;
+  --border: #d7d5ce;
   --hairline: color-mix(in srgb, var(--border) 70%, var(--surface));
   --accent: #0066cc;
   --accent-hover: #0058b0;
@@ -31,11 +31,6 @@ body {
   position: relative;
   margin: 0;
   background-color: var(--bg);
-  /* Soft light glows behind the hero; the header blurs them as the page scrolls. */
-  background-image:
-    radial-gradient(52rem 32rem at 85% 0%, rgb(0 102 204 / 0.2), transparent 70%),
-    radial-gradient(40rem 26rem at 4% 20%, rgb(178 80 0 / 0.11), transparent 70%);
-  background-repeat: no-repeat;
   color: var(--text);
   font: 100%/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
   font-optical-sizing: auto;
@@ -44,18 +39,6 @@ body {
   caret-color: var(--accent);
 }
 
-/* Faint dot grid across the top of the page, fading out below the hero. */
-body::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  height: 48rem;
-  z-index: -1;
-  background-image: radial-gradient(rgb(29 29 31 / 0.13) 1px, transparent 1.5px);
-  background-size: 24px 24px;
-  mask-image: radial-gradient(ellipse 80% 100% at 50% 0%, #000 35%, transparent 80%);
-  pointer-events: none;
-}
 
 ::selection { background: color-mix(in srgb, var(--accent) 20%, var(--surface)); }
 
@@ -150,8 +133,8 @@ a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickne
   bottom: 0;
   width: min(13.5rem, 44%);
   padding: 0.875rem 1.125rem 0.75rem;
-  background: color-mix(in srgb, var(--high) 6%, #ffffff);
-  box-shadow: 0 2px 6px rgb(29 29 31 / 0.06), 0 16px 40px rgb(29 29 31 / 0.12);
+  background: color-mix(in srgb, var(--high) 6%, var(--surface));
+  box-shadow: 0 2px 6px rgb(23 24 27 / 0.06), 0 16px 40px rgb(23 24 27 / 0.12);
 }
 .example-card .score-number { font-size: 2.75rem; }
 .hero-visual figcaption { margin-top: 0.75rem; text-align: center; }
@@ -166,14 +149,21 @@ a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickne
 .section-title { font-size: clamp(1.75rem, 3.5vw, 2.25rem); font-weight: 700; line-height: 1.12; letter-spacing: -0.025em; }
 .section-lead { color: var(--muted); font-size: 1.0625rem; margin-top: 0.625rem; max-width: 60ch; }
 
-.check-grid { display: grid; gap: 1rem; margin-top: 2rem; }
-@media (min-width: 48rem) {
-  .check-grid { grid-template-columns: repeat(3, 1fr); }
+.check-list { margin-top: 2rem; border-bottom: 1px solid var(--border); }
+.check {
+  display: grid;
+  gap: 0.375rem 2rem;
+  padding: 1.5rem 0;
+  border-top: 1px solid var(--border);
 }
-.check { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-card); padding: 1.5rem; }
-.check h3 { font-size: 1.125rem; letter-spacing: -0.01em; margin-top: 0.5rem; }
-.check p:last-child { color: var(--muted); }
-.check-tag { font-family: var(--mono); font-size: 0.8125rem; color: var(--accent); }
+.check h3 { font-size: 1.25rem; letter-spacing: -0.015em; }
+.check p { color: var(--muted); max-width: 62ch; }
+/* Rule IDs are data the results page uses, so they stay monospace, after the heading. */
+.check-rules { font-family: var(--mono); font-size: 0.8125rem; color: var(--muted); white-space: nowrap; }
+@media (min-width: 48rem) {
+  .check { grid-template-columns: 13rem 1fr auto; align-items: baseline; }
+  .check-rules { text-align: right; }
+}
 
 .scoring-layout { display: grid; gap: 1.5rem; margin-top: 2rem; align-items: start; }
 @media (min-width: 48rem) {
@@ -236,7 +226,7 @@ a { color: var(--accent); text-underline-offset: 0.18em; text-decoration-thickne
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-card);
-  box-shadow: 0 2px 6px rgb(29 29 31 / 0.04), 0 18px 50px rgb(29 29 31 / 0.08);
+  box-shadow: 0 2px 6px rgb(23 24 27 / 0.04), 0 18px 50px rgb(23 24 27 / 0.08);
   overflow: hidden;
 }
 .compose-titlebar {
@@ -512,7 +502,7 @@ input[type="file"] { font: inherit; min-height: 2.75rem; max-width: 100%; }
   margin: 0.5rem 0 0; padding: 0.25rem;
   background: var(--surface);
   border: 1px solid var(--border); border-radius: 999px;
-  box-shadow: 0 1px 2px rgb(29 29 31 / 0.04), 0 8px 24px rgb(29 29 31 / 0.06);
+  box-shadow: 0 1px 2px rgb(23 24 27 / 0.04), 0 8px 24px rgb(23 24 27 / 0.06);
 }
 .result-tabs::-webkit-scrollbar { display: none; }
 .result-tabs a {
@@ -551,7 +541,7 @@ input[type="file"] { font: inherit; min-height: 2.75rem; max-width: 100%; }
   padding: 0.625rem 0.875rem; background: var(--bg);
   border-radius: var(--radius-control); overflow-wrap: anywhere;
 }
-mark { background: color-mix(in srgb, var(--medium) 22%, #ffffff); color: inherit; border-radius: 3px; padding: 0 0.125rem; }
+mark { background: color-mix(in srgb, var(--medium) 22%, var(--surface)); color: inherit; border-radius: 3px; padding: 0 0.125rem; }
 .reasons-list { list-style: none; padding: 0; margin: 0.75rem 0 0; display: grid; gap: 0.5rem; }
 .reasons-list li { display: grid; grid-template-columns: 2.75rem minmax(0, 1fr); column-gap: 0.625rem; row-gap: 0.25rem; align-items: baseline; }
 .reasons-list li > :not(.rule-id) { grid-column: 2; justify-self: start; }
@@ -746,4 +736,48 @@ mark { background: color-mix(in srgb, var(--medium) 22%, #ffffff); color: inheri
   :root { --border: var(--text); --hairline: var(--text); --muted: var(--text); }
   .site-header { background: var(--bg); backdrop-filter: none; -webkit-backdrop-filter: none; mask-image: none; }
   .result-tabs { mask-image: none; }
+}
+
+/* ---- Sample emails (empty results panel) ------------------------------------------- */
+.samples { display: grid; gap: 0; margin: 1rem 0; padding: 0; list-style: none; border-top: 1px solid var(--hairline); }
+.state .samples { padding-left: 0; gap: 0; }
+.samples li { border-bottom: 1px solid var(--hairline); }
+.sample {
+  display: grid;
+  gap: 0.125rem;
+  padding: 0.75rem 0.5rem;
+  margin: 0 -0.5rem;
+  color: var(--text);
+  text-decoration: none;
+  border-radius: var(--radius-control);
+  transition: background-color 150ms ease-out;
+}
+.sample-title { font-weight: 600; }
+.sample-summary { color: var(--muted); font-size: 0.875rem; }
+.sample.is-loaded .sample-title::after { content: " · loaded"; color: var(--accent); font-weight: 500; font-size: 0.875rem; }
+@media (hover: hover) {
+  .sample:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+  .sample:hover .sample-title { color: var(--accent); }
+}
+
+/* After a result, the page intro shrinks so the verdict sits higher. */
+.page-head.is-compact { padding-top: 1.75rem; padding-bottom: 1rem; }
+
+.report-actions { margin-top: 2rem; }
+
+/* ---- Print: the report only, every detail expanded (app.js opens <details>) -------- */
+@media print {
+  :root { --bg: #ffffff; --surface: #ffffff; }
+  body { font-size: 11pt; }
+  .site-header, .footer, .email-summary > .compose, .summary-edit, .result-tabs,
+  .report-actions, .lure, .compose, .analyze-layout > .compose { display: none !important; }
+  .email-summary { border: 1px solid var(--border); }
+  .email-summary summary { list-style: none; }
+  .wrap { max-width: none; padding: 0; }
+  .reveal { animation: none !important; }
+  .verdict, .row, .result-section { break-inside: avoid; }
+  .verdict { box-shadow: none; }
+  a { color: inherit; text-decoration: none; }
+  mark { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .verdict, .meter, .pill, .band-label { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

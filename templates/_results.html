@@ -171,17 +171,24 @@
       </details>
     </section>
 
+    <p class="report-actions"><button type="button" class="button secondary small print-report" hidden>Print or save as PDF</button></p>
+
     <p class="disclaimer">This is an educational assessment. A low score means few or no indicators were found in the checks performed. It does not confirm the email is legitimate.</p>
 
   {% else %}
     <div class="state">
-      <p>Fill in the message and choose <strong>Analyze Email</strong>. The app checks:</p>
-      <ul>
-        <li>Sender and message wording, such as urgency, threats, or requests for passwords and payment</li>
-        <li>Links, compared as text. They are never opened.</li>
-        <li>Attachments, inspected as bytes. They are never run or previewed.</li>
+      <p>Paste an email and choose <strong>Analyze Email</strong>, or load a fictional sample into the form:</p>
+      <ul class="samples" aria-label="Sample emails">
+        {% for sample in samples %}
+          <li>
+            <a class="sample{% if sample.id == sample_id %} is-loaded{% endif %}" href="{{ url_for('compose', sample=sample.id) }}"{% if sample.id == sample_id %} aria-current="true"{% endif %}>
+              <span class="sample-title">{{ sample.title }}</span>
+              <span class="sample-summary">{{ sample.summary }}</span>
+            </a>
+          </li>
+        {% endfor %}
       </ul>
-      <p class="meta">Analysis runs inside the app with no outside lookups. Nothing is stored after the request.</p>
+      <p class="meta">Links are compared as text and attachments read as bytes. Nothing is opened, looked up, or stored.</p>
     </div>
   {% endif %}
 </section>

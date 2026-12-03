@@ -1,8 +1,11 @@
 """Flask routes and request limits for the Phishing Email Detection Platform."""
 
 import io
+import json
 import os
 import re
+from functools import lru_cache
+from pathlib import Path
 
 from flask import Flask, render_template, request
 from markupsafe import Markup, escape
@@ -114,8 +117,17 @@ def highlight(text: str, phrases) -> Markup:
     return Markup("").join(pieces)
 
 
+@lru_cache(maxsize=1)
+def demo_samples() -> tuple[dict, ...]:
+    """Fictional sample emails for the checker's "Try a sample" panel (data/samples.json)."""
+    path = Path(__file__).parent / "data" / "samples.json"
+    return tuple(json.loads(path.read_text("utf-8"))["samples"])
+
+
 def render_checker(status=200, **context):
     defaults = {
+        "samples": demo_samples(),
+        "sample_id": None,
         "values": {},
         "errors": {},
         "result": None,
@@ -135,7 +147,11 @@ def index():
 
 @app.get("/analyze")
 def compose():
-    return render_checker()
+    """Empty form, or the form pre-filled with a demo sample (?sample=T3). Unknown ids are ignored."""
+    sample = next((s for s in demo_samples() if s["id"] == request.args.get("sample")), None)
+    if sample is None:
+        return render_checker()
+    return render_checker(values=dict(sample["form"]), sample_id=sample["id"])
 
 
 @app.post("/analyze")
