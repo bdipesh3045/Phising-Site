@@ -8,9 +8,9 @@
 {% endblock %}
 
 {% block main %}
-  <div class="wrap page-head">
+  <div class="wrap page-head{% if result %} is-compact{% endif %}">
     <h1 class="page-title">Check an email</h1>
-    <p class="page-lead">Fill this in like a new message, using a fictional email. <strong>This does not send an email.</strong> The app analyzes what you paste inside this one request, makes no outside lookups, and keeps nothing afterwards.</p>
+    {% if not result %}<p class="page-lead">Fill this in like a new message, using a fictional email. <strong>This does not send an email.</strong> The app analyzes what you paste inside this one request, makes no outside lookups, and keeps nothing afterwards.</p>{% endif %}
   </div>
 
   {% if result %}

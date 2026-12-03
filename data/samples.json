@@ -1,0 +1,65 @@
+{
+  "description": "Demo samples for the checker's “Try a sample” panel. Each form is copied from tests/fixtures/emails.json (tests/test_app.py keeps them identical). Fictional, reserved domains only.",
+  "samples": [
+    {
+      "id": "T1",
+      "title": "Routine announcement",
+      "summary": "An ordinary university notice.",
+      "form": {
+        "sender": "Bayou Ridge University <news@bayouridge.example>",
+        "subject": "Library hours for the spring semester",
+        "body": "Hello students,\n\nThe Bayou Ridge University library will open at 8 a.m. on weekdays starting January 12. Study rooms can be reserved at the front desk.\n\nThank you,\nBayou Ridge Library Services"
+      }
+    },
+    {
+      "id": "T2",
+      "title": "Password verification",
+      "summary": "Urgency plus a request to confirm a password.",
+      "form": {
+        "sender": "IT Help Desk <helpdesk@bayouridge.example>",
+        "subject": "Mailbox notice",
+        "body": "Urgent: confirm your password today to keep your email working."
+      }
+    },
+    {
+      "id": "T3",
+      "title": "Bank impersonation",
+      "summary": "Claims to be Lantern Trust Bank from another domain, with an IP-address link.",
+      "form": {
+        "sender": "Lantern Trust Bank <alerts@lanterntrust-secure.example>",
+        "subject": "Account notice",
+        "body": "Urgent: verify your account within 24 hours at http://192.0.2.15/login to avoid interruption."
+      }
+    },
+    {
+      "id": "T6",
+      "title": "Misleading HTML link",
+      "summary": "Link text shows one domain while the link opens a look-alike host.",
+      "form": {
+        "sender": "Account Services <service@lanterntrust-verify.example>",
+        "subject": "Statement ready",
+        "body": "<p>Urgent: review your recent statement.</p><p><a href=\"https://lanterntrust-verify.example/statement\">https://www.lanterntrust.example/statement</a></p>"
+      }
+    },
+    {
+      "id": "FP1",
+      "title": "Real IT notice",
+      "summary": "A legitimate password-expiry email. Shows a false positive.",
+      "form": {
+        "sender": "Bayou Ridge University IT <it@bayouridge.example>",
+        "subject": "Password expiry reminder",
+        "body": "Urgent: your password expires today. Please update your password at https://it.bayouridge.example/password."
+      }
+    },
+    {
+      "id": "FN1",
+      "title": "CEO-fraud opener",
+      "summary": "“Are you at your desk?” with nothing to detect. Shows a false negative.",
+      "form": {
+        "sender": "Dean Morgan <dean.morgan.office@mailbox.test>",
+        "subject": "Quick favor",
+        "body": "Are you at your desk? I need you to handle something for me discreetly. Reply when you see this."
+      }
+    }
+  ]
+}

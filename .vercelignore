@@ -6,4 +6,5 @@ __pycache__/
 .pytest_cache/
 skills-lock.json
 evaluate.py
+evaluate_holdout.py
 *.md
